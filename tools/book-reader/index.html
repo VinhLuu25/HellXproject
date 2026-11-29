@@ -172,7 +172,7 @@ body.sans .page { font-family: var(--f-ui); }
 .page h3 { font-family: var(--f-display); font-weight: 600; font-size: 1.45em; text-align: center; margin: 1.6em 0 .7em; line-height: 1.2; text-wrap: balance; }
 .page h3::before { content: "❦"; display: block; font-size: .7em; color: var(--gold); margin-bottom: .2em; }
 .page h4 { font-family: var(--f-ui); font-size: .78em; text-transform: uppercase; letter-spacing: .1em; color: var(--accent); margin: 1.8em 0 .5em; }
-.page blockquote { margin: 1.2em 0; padding: .2em 0 .2em 1.1em; border-left: 2px solid var(--gold); font-size: .9em; font-style: italic; color: var(--ink); opacity: .92; }
+.page blockquote { white-space: pre-line; margin: 1.2em 0; padding: .2em 0 .2em 1.1em; border-left: 2px solid var(--gold); font-size: .9em; font-style: italic; color: var(--ink); opacity: .92; }
 .page .cite { text-align: right; font-size: .78em; color: var(--muted); font-family: var(--f-ui); margin: -.4em 0 1.4em; }
 .page .verse { white-space: pre-line; font-style: italic; font-size: .92em; margin: 0 0 1em 1.2em; }
 .page .meta { text-align: center; color: var(--muted); font-family: var(--f-ui); font-size: .8em; white-space: pre-line; }
@@ -669,6 +669,7 @@ window.BOOK_GUIDE = {
 };
 
 </script>
+<script></script>
 <script>
 (() => {
 "use strict";
@@ -824,9 +825,15 @@ function buildBlocks(lines) {
     } else if (l.small && l.t.length < 80) {
       push("h4", l.t);
     } else if (l.right) {
-      if (cur && cur[0] === "cite" && prev && prev.right) cur[1] += " " + l.t; else push("cite", l.t);
+      if (cur && cur[0] === "cite" && prev && (prev.right || prev.cite)) cur[1] += " " + l.t; else push("cite", l.t);
+      l.cite = true;
     } else if (l.quote) {
-      if (cur && cur[0] === "q" && prev && prev.quote && prev.full) cur[1] += " " + l.t; else push("q", l.t);
+      const isCite = cur && cur[0] === "q" && prev && prev.quote && !prev.full && l.full && l.t.length < 140 && /(dịch|biên|trích|soạn|tập|quyển)/i.test(l.t);
+      if (isCite) { push("cite", l.t); l.cite = true; }
+      else if (cur && cur[0] === "q" && prev && prev.quote && !prev.cite) cur[1] += (prev.full ? " " : "\n") + l.t;
+      else push("q", l.t);
+    } else if (cur && cur[0] === "q" && prev && prev.quote && !prev.full && l.full && l.t.length < 140 && /(dịch|biên|trích|soạn)/i.test(l.t)) {
+      push("cite", l.t); l.cite = true;
     } else {
       const cont = cur && cur[0] === "p" && prev && !prev.headish && !prev.right && !prev.quote && !prev.small && prev.full && !l.drop && !l.indent;
       if (cont) cur[1] += " " + l.t; else { push("p", l.t); if (l.drop) cur.push(1); }
@@ -836,7 +843,7 @@ function buildBlocks(lines) {
   // gộp những dòng thơ ngắn liên tiếp thành một khối thơ
   const R = [];
   for (const b of B) {
-    const short = (b[0] === "p" || b[0] === "q") && b[1].length < 64 && !b[2];
+    const short = b[0] === "p" && b[1].length < 64 && !b[2];
     const last = R[R.length - 1];
     if (short && last && (last[0] === "v" || (last.short && last[0] === b[0]))) {
       if (last[0] !== "v") { last[0] = "v"; }
@@ -961,7 +968,7 @@ function showHome() {
       h("div", { class: "ring" }, ringSvg(done / total),
         h("div", null, h("div", { class: "big" }, `${done}/${total}`), h("div", { style: "color:var(--muted);font-size:13px" }, "phần đã đọc xong"),
           h("div", { class: "row", style: "margin-top:10px" }, h("a", { class: "btn primary", href: "#" + nextUp.id }, last ? "Đọc tiếp" : "Bắt đầu đọc"), h("small", { style: "color:var(--muted)" }, nextUp.title))))),
-    BOOK ? h("div", { class: "loaded-note" }, `Sách đã sẵn sàng (${BOOK.pages} trang, lưu trong trình duyệt này).`, BOOK.missing?.length ? h("span", null, `Chưa nhận ra: ${BOOK.missing.join(", ")}.`) : null, h("button", { class: "btn ghost", onclick: async () => { await bookClear(); BOOK = null; SEARCH = null; route(); } }, "Gỡ sách khỏi trình duyệt")) : loaderEl(),
+    BOOK ? h("div", { class: "loaded-note" }, BOOK.embedded ? `Sách đã có sẵn trong file này (${BOOK.pages} trang), không cần tải PDF.` : `Sách đã sẵn sàng (${BOOK.pages} trang, lưu trong trình duyệt này).`, BOOK.missing?.length ? h("span", null, `Chưa nhận ra: ${BOOK.missing.join(", ")}.`) : null, BOOK.embedded ? null : h("button", { class: "btn ghost", onclick: async () => { await bookClear(); BOOK = null; SEARCH = null; route(); } }, "Gỡ sách khỏi trình duyệt")) : loaderEl(),
     h("h2", { class: "sec-title" }, "Phần I · Chín chiếc bóng"),
     h("p", { class: "sec-sub" }, "Chín kiểu người quyến rũ, kiểu phản diện, và cầu nối mười tám loại nạn nhân. Làm trắc nghiệm bên dưới để biết bạn gần với chiếc bóng nào."),
     h("div", { class: "types" }, SECS.filter(s => s.group === "phan-1").map((s, i) => h("a", { class: "type" + (prog(s.id).done ? " done" : "") + (S.typeResult === s.id ? " match" : ""), href: "#" + s.id, style: "text-decoration:none;color:inherit" },
@@ -1495,6 +1502,7 @@ document.addEventListener("keydown", e => {
 applySettings();
 renderToc();
 route();
-bookLoad().then(b => { if (b && b.v === 1 && b.sections) { BOOK = b; buildSearch(); route(); } });
+if (window.BOOK_DATA) { BOOK = window.BOOK_DATA; BOOK.embedded = true; buildSearch(); route(); }
+else bookLoad().then(b => { if (b && b.v === 1 && b.sections) { BOOK = b; buildSearch(); route(); } });
 })();
 </script>
