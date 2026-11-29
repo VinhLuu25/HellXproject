@@ -1,0 +1,1500 @@
+<title>Nghệ thuật quyến rũ · Phòng đọc</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap&subset=vietnamese">
+<style>
+/* Layout: phòng đọc hai cột — mục lục bên trái, trang sách ở giữa; phần đàm đạo nối tiếp cuối mỗi chương. */
+:root {
+  --bg: #f6f4f7;
+  --surface: #ffffff;
+  --sunk: #efebf1;
+  --ink: #1f1a24;
+  --muted: #6a6170;
+  --line: #e2dce6;
+  --accent: #8e1f45;
+  --accent-ink: #ffffff;
+  --accent-soft: #f4e4eb;
+  --gold: #8d6c2c;
+  --good: #2f7a4f;
+  --bad: #b23a3a;
+  --mark: #f6e2a8;
+  --mark-note: #e9cfe0;
+  --shadow: 0 10px 30px rgba(40, 20, 40, .12);
+  --f-display: "Cormorant Garamond", "Times New Roman", Georgia, serif;
+  --f-read: "Literata", Georgia, "Times New Roman", serif;
+  --f-ui: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --read-size: 19px;
+  --read-lh: 1.7;
+  --read-w: 40rem;
+  --top: env(safe-area-inset-top, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141117; --surface: #1c1820; --sunk: #221d27; --ink: #ebe5ee; --muted: #a59dab; --line: #312a37;
+    --accent: #e47c9f; --accent-ink: #1a0f14; --accent-soft: #3a2230; --gold: #d3b26b; --good: #6cc08f; --bad: #ef8585;
+    --mark: #5c4a1c; --mark-note: #4a2a3c; --shadow: 0 10px 30px rgba(0,0,0,.45); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141117; --surface: #1c1820; --sunk: #221d27; --ink: #ebe5ee; --muted: #a59dab; --line: #312a37;
+  --accent: #e47c9f; --accent-ink: #1a0f14; --accent-soft: #3a2230; --gold: #d3b26b; --good: #6cc08f; --bad: #ef8585;
+  --mark: #5c4a1c; --mark-note: #4a2a3c; --shadow: 0 10px 30px rgba(0,0,0,.45); color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: 15px; line-height: 1.5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: var(--top); z-index: 30; background: var(--surface); }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+a { color: var(--accent); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ---------- Top bar ---------- */
+.bar { position: sticky; top: var(--top); z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; gap: 8px; height: 54px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.brand { display: flex; align-items: baseline; gap: 8px; min-width: 0; border: 0; background: none; padding: 0; text-align: left; }
+.brand { overflow: hidden; }
+.brand b { overflow: hidden; text-overflow: ellipsis; font-family: var(--f-display); font-style: italic; font-weight: 600; font-size: 23px; letter-spacing: .01em; white-space: nowrap; }
+.brand span { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar .grow { flex: 1; min-width: 0; }
+.iconbtn { border: 1px solid transparent; background: none; height: 36px; min-width: 36px; padding: 0 10px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; color: var(--ink); }
+.iconbtn:hover { background: var(--sunk); }
+.iconbtn svg { width: 18px; height: 18px; flex: none; }
+.searchbtn { border: 1px solid var(--line); background: var(--bg); color: var(--muted); min-width: 220px; justify-content: space-between; }
+.searchbtn kbd { font-family: var(--f-ui); font-size: 11px; border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; background: var(--surface); }
+.progressline { position: absolute; left: 0; bottom: -1px; height: 2px; background: var(--accent); width: 0; transition: width .2s; }
+#menuBtn { display: none; }
+
+/* ---------- Shell ---------- */
+.shell { display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: calc(100% - 54px); }
+.toc { position: sticky; top: calc(var(--top) + 54px); height: calc(100vh - 54px - var(--top)); overflow-y: auto; border-right: 1px solid var(--line); background: var(--surface); padding: 14px 10px 40px max(10px, env(safe-area-inset-left, 0px)); }
+.toc-head { display: flex; align-items: center; justify-content: space-between; padding: 4px 8px 10px; }
+.toc-head small { color: var(--muted); font-size: 12px; }
+.toc-filter { width: calc(100% - 16px); margin: 0 8px 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 13px; }
+.grp { margin-top: 8px; }
+.grp > button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 0; background: none; padding: 8px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; text-align: left; }
+.grp > button .cnt { letter-spacing: 0; text-transform: none; font-weight: 500; font-variant-numeric: tabular-nums; }
+.grp.closed ul { display: none; }
+.toc ul { list-style: none; margin: 0; padding: 0; }
+.toc li a { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 7px; text-decoration: none; color: var(--ink); font-size: 13.5px; line-height: 1.35; }
+.toc li a:hover { background: var(--sunk); }
+.toc li a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.toc .dot { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; position: relative; }
+.toc .dot.part { border-color: var(--accent); }
+.toc .dot.done { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.toc .pct { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.toc .hit { display: none; }
+
+main { min-width: 0; padding-block: 28px 120px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 64rem; margin: 0 auto; }
+body.focus .shell { grid-template-columns: 0 minmax(0, 1fr); }
+body.focus .toc { visibility: hidden; }
+
+/* ---------- Home ---------- */
+.hero { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 28px; align-items: end; padding: 8px 0 28px; border-bottom: 1px solid var(--line); }
+.eyebrow { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+.hero h1 { font-family: var(--f-display); font-weight: 500; font-style: italic; font-size: clamp(44px, 7vw, 84px); line-height: .95; margin: 10px 0 12px; text-wrap: balance; letter-spacing: -.01em; }
+.hero p { color: var(--muted); max-width: 34rem; margin: 0; }
+.hero .meta { margin-top: 14px; font-size: 13px; color: var(--muted); }
+.ring { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+.ring svg { width: 92px; height: 92px; }
+.ring .big { font-family: var(--f-display); font-size: 30px; font-weight: 600; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--line); background: var(--surface); padding: 9px 14px; border-radius: 9px; font-weight: 500; font-size: 14px; text-decoration: none; color: var(--ink); }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { filter: brightness(1.06); }
+.btn.ghost { border-color: transparent; background: none; color: var(--accent); padding-inline: 6px; }
+.btn[disabled] { opacity: .5; cursor: default; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+.loader { margin: 28px 0; border: 1.5px dashed var(--accent); border-radius: 14px; padding: 22px; background: var(--accent-soft); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: center; }
+.loader h2 { margin: 0 0 4px; font-family: var(--f-display); font-size: 28px; font-weight: 600; }
+.loader p { margin: 0; color: var(--muted); }
+.loader.drag { background: var(--surface); }
+.bar-prog { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin-top: 10px; }
+.bar-prog i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .15s; }
+.loaded-note { margin: 20px 0 0; font-size: 13px; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+.sec-title { font-family: var(--f-display); font-weight: 600; font-size: 30px; margin: 40px 0 6px; }
+.sec-sub { color: var(--muted); margin: 0 0 18px; }
+.types { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.type { text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 14px; display: grid; gap: 6px; min-height: 104px; align-content: start; position: relative; }
+.type:hover { border-color: var(--accent); }
+.type .n { font-family: var(--f-display); font-style: italic; font-size: 13px; color: var(--gold); }
+.type b { font-family: var(--f-display); font-size: 21px; font-weight: 600; line-height: 1.1; }
+.type small { color: var(--muted); font-size: 12px; }
+.type.done::after { content: "Đã đọc"; position: absolute; top: 10px; right: 10px; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+.type.match { outline: 2px solid var(--gold); }
+
+.path { display: grid; gap: 18px; }
+.phase { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+.phase h3 { margin: 0 0 2px; font-family: var(--f-display); font-size: 22px; font-weight: 600; }
+.phase p { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+.steps { display: flex; flex-wrap: wrap; gap: 8px; }
+.step { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px 5px 5px; background: var(--bg); font-size: 13px; text-align: left; max-width: 100%; }
+.step:hover { border-color: var(--accent); }
+.step i { flex: none; font-style: normal; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--accent); color: var(--accent); font-weight: 600; font-size: 12px; font-variant-numeric: tabular-nums; }
+.step.done i { background: var(--accent); color: var(--accent-ink); }
+.step span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.cards2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; min-width: 0; }
+.card h3 { margin: 0 0 8px; font-family: var(--f-display); font-size: 22px; font-weight: 600; }
+.stat { display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding: 8px 0; font-size: 14px; }
+.stat:last-child { border-bottom: 0; }
+.stat b { font-variant-numeric: tabular-nums; }
+
+/* ---------- Reader ---------- */
+.chap-head { max-width: var(--read-w); margin: 0 auto 26px; }
+.crumbs { font-size: 12px; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; letter-spacing: .02em; }
+.crumbs .tag { color: var(--gold); text-transform: uppercase; letter-spacing: .12em; font-weight: 600; font-size: 11px; }
+.chap-head h1 { font-family: var(--f-display); font-weight: 600; font-size: clamp(34px, 5vw, 52px); line-height: 1.04; margin: 10px 0 12px; text-wrap: balance; }
+.chap-meta { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); align-items: center; }
+.strip { display: flex; gap: 3px; margin-top: 14px; flex-wrap: wrap; }
+.strip a { width: 14px; height: 6px; border-radius: 3px; background: var(--line); display: block; }
+.strip a.done { background: var(--accent); opacity: .55; }
+.strip a.cur { background: var(--accent); opacity: 1; width: 26px; }
+.preview { max-width: var(--read-w); margin: 0 auto 30px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.preview summary { cursor: pointer; padding: 12px 16px; font-weight: 500; list-style: none; display: flex; justify-content: space-between; gap: 8px; }
+.preview summary::-webkit-details-marker { display: none; }
+.preview summary::after { content: "Mở"; color: var(--accent); font-size: 13px; }
+.preview[open] summary::after { content: "Thu gọn"; }
+.preview ul { margin: 0; padding: 0 18px 16px 34px; }
+.preview li { margin: 4px 0; }
+
+.page { max-width: var(--read-w); margin: 0 auto; font-family: var(--f-read); font-size: var(--read-size); line-height: var(--read-lh); }
+body.sans .page { font-family: var(--f-ui); }
+.page p { margin: 0 0 .9em; text-align: justify; hyphens: auto; text-wrap: pretty; }
+.page p.first::first-letter { font-family: var(--f-display); float: left; font-size: 3.3em; line-height: .85; padding: .06em .08em 0 0; color: var(--accent); font-weight: 600; }
+.page h3 { font-family: var(--f-display); font-weight: 600; font-size: 1.45em; text-align: center; margin: 1.6em 0 .7em; line-height: 1.2; text-wrap: balance; }
+.page h3::before { content: "❦"; display: block; font-size: .7em; color: var(--gold); margin-bottom: .2em; }
+.page h4 { font-family: var(--f-ui); font-size: .78em; text-transform: uppercase; letter-spacing: .1em; color: var(--accent); margin: 1.8em 0 .5em; }
+.page blockquote { margin: 1.2em 0; padding: .2em 0 .2em 1.1em; border-left: 2px solid var(--gold); font-size: .9em; font-style: italic; color: var(--ink); opacity: .92; }
+.page .cite { text-align: right; font-size: .78em; color: var(--muted); font-family: var(--f-ui); margin: -.4em 0 1.4em; }
+.page .verse { white-space: pre-line; font-style: italic; font-size: .92em; margin: 0 0 1em 1.2em; }
+.page .meta { text-align: center; color: var(--muted); font-family: var(--f-ui); font-size: .8em; white-space: pre-line; }
+.page [data-b] { scroll-margin-top: calc(var(--top) + 80px); border-radius: 4px; transition: background .6s; }
+.page .flash { background: var(--accent-soft); }
+mark { background: var(--mark); color: inherit; border-radius: 2px; padding: 0 1px; cursor: pointer; }
+mark.note { background: var(--mark-note); border-bottom: 1.5px dotted var(--accent); }
+mark.hlq { background: var(--mark); outline: 2px solid var(--gold); cursor: default; }
+.page .empty { font-family: var(--f-ui); font-size: 15px; color: var(--muted); border: 1px dashed var(--line); border-radius: 12px; padding: 18px; text-align: left; }
+
+.chap-nav { max-width: var(--read-w); margin: 30px auto 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.chap-nav a { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; text-decoration: none; color: var(--ink); background: var(--surface); min-width: 0; }
+.chap-nav a:hover { border-color: var(--accent); }
+.chap-nav small { display: block; color: var(--muted); font-size: 12px; }
+.chap-nav span { display: block; font-family: var(--f-display); font-size: 19px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chap-nav a.next { text-align: right; grid-column: 2; }
+
+/* ---------- Discussion ---------- */
+.salon { max-width: 46rem; margin: 56px auto 0; border-top: 1px solid var(--line); padding-top: 30px; scroll-margin-top: calc(var(--top) + 64px); }
+.salon > header { text-align: center; margin-bottom: 22px; }
+.salon > header h2 { font-family: var(--f-display); font-style: italic; font-weight: 600; font-size: 40px; margin: 4px 0; }
+.salon > header p { margin: 0; color: var(--muted); }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 18px; overflow-x: auto; scrollbar-width: none; }
+.tabs button { border: 0; background: none; padding: 10px 12px; font-weight: 500; color: var(--muted); border-bottom: 2px solid transparent; white-space: nowrap; }
+.tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.panel { display: grid; gap: 14px; }
+.panel .lead { font-family: var(--f-read); font-size: 17px; line-height: 1.7; margin: 0; }
+.keys { margin: 0; padding: 0; list-style: none; counter-reset: k; display: grid; gap: 8px; }
+.keys li { counter-increment: k; display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.keys li::before { content: counter(k); font-family: var(--f-display); font-size: 22px; font-weight: 600; color: var(--accent); line-height: 1; }
+.lens { border-left: 3px solid var(--gold); background: var(--surface); border-radius: 0 10px 10px 0; padding: 12px 16px; }
+.lens b { display: block; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
+.q { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 10px; }
+.q > p { margin: 0; font-weight: 500; }
+.q textarea, .chat-in textarea { width: 100%; min-height: 72px; resize: vertical; border: 1px solid var(--line); border-radius: 8px; padding: 10px; background: var(--bg); font-family: var(--f-read); font-size: 15px; line-height: 1.55; }
+.q .row { justify-content: space-between; }
+.saved { font-size: 12px; color: var(--muted); }
+.quiz { display: grid; gap: 8px; }
+.quiz button.opt { text-align: left; border: 1px solid var(--line); background: var(--surface); padding: 10px 12px; border-radius: 9px; }
+.quiz button.opt:hover { border-color: var(--accent); }
+.quiz button.opt.right { border-color: var(--good); color: var(--good); font-weight: 600; }
+.quiz button.opt.wrong { border-color: var(--bad); color: var(--bad); }
+.quiz .why { font-size: 14px; color: var(--muted); }
+
+.chat { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.chat-log { max-height: 520px; overflow-y: auto; padding: 14px; display: grid; gap: 12px; }
+.msg { max-width: 92%; padding: 10px 13px; border-radius: 12px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg.user { justify-self: end; background: var(--accent); color: var(--accent-ink); border-bottom-right-radius: 4px; }
+.msg.ai { justify-self: start; background: var(--sunk); border-bottom-left-radius: 4px; font-family: var(--f-read); font-size: 15.5px; }
+.msg.ai.think { color: var(--muted); font-style: italic; }
+.msg.err { background: none; border: 1px dashed var(--bad); color: var(--bad); font-size: 13px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 10px; }
+.chip { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 5px 11px; font-size: 13px; }
+.chip:hover { border-color: var(--accent); color: var(--accent); }
+.chat-in { border-top: 1px solid var(--line); padding: 10px; display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
+.chat-in textarea { min-height: 44px; max-height: 160px; }
+.chat-empty { padding: 18px; color: var(--muted); text-align: center; font-size: 14px; }
+.ctx { font-size: 12px; color: var(--muted); padding: 8px 14px 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ctx q { font-style: italic; }
+
+/* ---------- Overlays ---------- */
+.scrim { position: fixed; inset: 0; background: rgba(20, 10, 20, .38); z-index: 50; display: flex; justify-content: center; align-items: flex-start; padding: calc(var(--top) + 9vh) 16px 16px; }
+.palette { width: min(640px, 100%); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column; max-height: 76vh; }
+.palette input { border: 0; border-bottom: 1px solid var(--line); padding: 16px 18px; font-size: 17px; background: none; outline: none; }
+.palette .res { overflow-y: auto; padding: 6px; }
+.palette .gh { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 10px 12px 4px; font-weight: 600; }
+.palette .it { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 9px 12px; border-radius: 8px; }
+.palette .it[aria-selected="true"] { background: var(--accent-soft); }
+.palette .it b { font-weight: 600; }
+.palette .it small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; line-height: 1.45; }
+.palette .it em { font-style: normal; background: var(--mark); border-radius: 2px; }
+.palette .foot { border-top: 1px solid var(--line); padding: 8px 14px; font-size: 12px; color: var(--muted); display: flex; gap: 14px; flex-wrap: wrap; }
+
+.pop { position: fixed; z-index: 40; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 14px; width: min(320px, calc(100vw - 32px)); }
+.pop label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+.pop input[type=range] { width: 100%; accent-color: var(--accent); }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { flex: 1; border: 0; background: none; padding: 7px; font-size: 13px; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+
+.selbar { position: absolute; z-index: 35; display: flex; gap: 2px; background: var(--ink); color: var(--bg); border-radius: 10px; padding: 4px; box-shadow: var(--shadow); }
+.selbar button { border: 0; background: none; color: var(--bg); padding: 6px 10px; border-radius: 7px; font-size: 13px; white-space: nowrap; }
+.selbar button:hover { background: rgba(127,127,127,.25); }
+.notebox { position: absolute; z-index: 36; width: min(340px, calc(100vw - 32px)); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 12px; display: grid; gap: 8px; }
+.notebox textarea { width: 100%; min-height: 80px; border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: var(--bg); font-family: var(--f-read); }
+.notebox q { font-size: 13px; color: var(--muted); font-style: italic; display: block; max-height: 4.5em; overflow: hidden; }
+
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 999px; font-size: 14px; z-index: 60; box-shadow: var(--shadow); }
+.fab { position: fixed; right: max(18px, calc(env(safe-area-inset-right, 0px) + 18px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 25; display: flex; gap: 8px; }
+.fab .btn { box-shadow: var(--shadow); }
+
+/* ---------- Notebook ---------- */
+.nb-sec { margin-top: 26px; }
+.nb-sec h3 { font-family: var(--f-display); font-size: 24px; font-weight: 600; margin: 0 0 10px; }
+.nb-item { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; display: grid; gap: 6px; }
+.nb-item blockquote { margin: 0; font-family: var(--f-read); border-left: 3px solid var(--mark); padding-left: 10px; }
+.nb-item .note { font-size: 14px; }
+.nb-item .row { justify-content: space-between; font-size: 12px; color: var(--muted); }
+
+@media (max-width: 900px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .toc { position: fixed; z-index: 45; left: 0; top: calc(var(--top) + 54px); width: min(320px, 88vw); height: calc(100% - 54px - var(--top)); transform: translateX(-102%); transition: transform .2s; box-shadow: var(--shadow); }
+  body.toc-open .toc { transform: none; visibility: visible; }
+  #menuBtn { display: inline-flex; }
+  .searchbtn { min-width: 0; }
+  .searchbtn .lbl, .searchbtn kbd, .brand span { display: none; }
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .loader { grid-template-columns: minmax(0, 1fr); }
+  :root { --read-size: 18px; }
+}
+@media (max-width: 520px) {
+  .page p { text-align: left; }
+  .chap-nav { grid-template-columns: minmax(0, 1fr); }
+  .chap-nav a.next { grid-column: 1; }
+  .iconbtn .lbl { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+
+<header class="bar" id="bar">
+  <button class="iconbtn" id="menuBtn" aria-label="Mục lục"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <button class="brand" id="homeBtn" aria-label="Về trang chính"><b>Nghệ thuật quyến rũ</b><span>Robert Greene · Phòng đọc</span></button>
+  <div class="grow"></div>
+  <button class="iconbtn searchbtn" id="searchBtn"><span class="row" style="gap:6px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="lbl">Tìm chương, tìm chữ…</span></span><kbd>Ctrl K</kbd></button>
+  <button class="iconbtn" id="notesBtn" aria-label="Sổ tay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h11a2 2 0 0 1 2 2v16l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg><span class="lbl">Sổ tay</span></button>
+  <button class="iconbtn" id="setBtn" aria-label="Cài đặt hiển thị"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span class="lbl">Aa</span></button>
+  <div class="progressline" id="progLine"></div>
+</header>
+
+<div class="shell">
+  <nav class="toc" id="toc" aria-label="Mục lục"></nav>
+  <main id="main"><div class="wrap" id="view"></div></main>
+</div>
+<input type="file" id="fileIn" accept="application/pdf,.pdf" class="sr" tabindex="-1">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script>
+// Nội dung đồng hành do Claude soạn (tóm tắt, ý chính, câu hỏi đàm đạo, góc nhìn phản biện, câu đố).
+// Không chứa văn bản gốc của sách. Văn bản sách được đọc trực tiếp từ file PDF của người đọc.
+// `match` dùng để tìm tiêu đề phần tương ứng trong PDF (so khớp phần đầu dòng, không phân biệt hoa thường).
+window.BOOK_GUIDE = {
+  title: "Nghệ thuật quyến rũ",
+  author: "Robert Greene",
+  translator: "Nguyễn Thị Kim Anh",
+  groups: [
+    { id: "mo-dau", label: "Mở đầu" },
+    { id: "phan-1", label: "Phần I · Kiểu người quyến rũ" },
+    { id: "gd-1", label: "Giai đoạn 1 · Phân tách" },
+    { id: "gd-2", label: "Giai đoạn 2 · Đánh lạc hướng" },
+    { id: "gd-3", label: "Giai đoạn 3 · Vách đứng" },
+    { id: "gd-4", label: "Giai đoạn 4 · Chinh phục" },
+    { id: "phu-luc", label: "Phụ lục" }
+  ],
+  sections: [
+    {
+      id: "tom-tat", group: "mo-dau", kind: "front", title: "Tóm tắt tác phẩm", match: "TÓM TẮT TÁC PHẨM",
+      sum: "Lời giới thiệu ngắn về cấu trúc cuốn sách: Phần I mô tả chín kiểu người quyến rũ (cùng kiểu Người không quyến rũ), cầu nối là mười tám loại nạn nhân, và Phần II là hai mươi bốn bước của quá trình quyến rũ. Tác giả mời người đọc tiếp cận cuốn sách với tinh thần tò mò, để đầu óc 'đi hoang' theo các câu chuyện như Diderot từng làm.",
+      keys: ["Quyến rũ được xem như một dạng sân khấu ngoài đời, nơi ảo ảnh gặp hiện thực.", "Hai trục phân tích: bản thân bạn có gì hấp dẫn, và người kia đang thiếu điều gì.", "Sách gồm ba khối: 9 kiểu người, 18 loại nạn nhân, 24 bước quyến rũ."],
+      qs: ["Bạn tìm đến cuốn sách này để hiểu người khác, hiểu chính mình, hay để tự vệ trước sự thao túng?", "Bạn đồng ý đến đâu với ý 'con người thích được dẫn lệch hướng'?"],
+      lens: "Ngay từ trang đầu, tác giả đề nghị 'vứt bỏ khuynh hướng đạo đức'. Bạn nên đọc với hai con mắt: một để hiểu cơ chế tâm lý rất thật mà Greene mô tả, một để tự hỏi khi nào cơ chế ấy trở thành thao túng."
+    },
+    { id: "cam-on", group: "mo-dau", kind: "front", title: "Lời cảm ơn", match: "LỜI CẢM ƠN", sum: "Lời cảm ơn của tác giả gửi những người đã giúp hoàn thành cuốn sách.", keys: [], qs: [] },
+    {
+      id: "loi-noi-dau", group: "mo-dau", kind: "front", title: "Lời nói đầu", match: "LỜI NÓI ĐẦU",
+      sum: "Greene kể lại lịch sử quyến rũ như một hình thức quyền lực. Khi bạo lực là con đường chính dẫn đến quyền lực, phụ nữ, những người bị gạt khỏi quyền lực trực tiếp, đã phát triển quyến rũ thành vũ khí tinh vi. Về sau đàn ông (những kẻ phóng đãng) học lại nghệ thuật ấy, và ngày nay nó lan sang chính trị, quảng cáo, giải trí. Tác giả cho rằng thế giới hiện đại ngày càng ghét sự cưỡng ép trực tiếp, nên quyến rũ trở thành cách gây ảnh hưởng hiệu quả nhất.",
+      keys: ["Quyến rũ là quyền lực gián tiếp, ngược với bạo lực và mệnh lệnh.", "Phụ nữ thời cổ đại như Cleopatra là những bậc thầy đầu tiên.", "Quyến rũ dựa vào tâm lý chứ không dựa vào nhan sắc.", "Mọi lĩnh vực hiện đại (chính trị, kinh doanh, truyền thông) đều dùng các kỹ thuật quyến rũ."],
+      qs: ["Bạn có thấy ví dụ nào trong đời sống hiện nay (quảng cáo, mạng xã hội, chính trị) dùng sự quyến rũ thay cho sức ép trực tiếp không?", "Theo bạn, ranh giới giữa 'thuyết phục' và 'quyến rũ' nằm ở đâu?", "Ý tưởng 'quyến rũ là quyền lực của kẻ yếu thế' có làm bạn nhìn lịch sử khác đi không?"],
+      lens: "Lập luận lịch sử của Greene khá giản lược và chọn lọc ví dụ có lợi cho luận điểm. Tuy vậy, ý chính rằng ảnh hưởng mềm thường mạnh hơn mệnh lệnh có nhiều bằng chứng trong tâm lý học thuyết phục.",
+      quiz: { q: "Theo Lời nói đầu, vì sao quyến rũ ngày càng quan trọng trong thế giới hiện đại?", opts: ["Vì con người ngày càng đẹp hơn", "Vì xã hội ngày càng khó chấp nhận sự cưỡng ép trực tiếp", "Vì tình yêu lãng mạn chỉ mới xuất hiện gần đây", "Vì luật pháp cấm mọi hình thức thuyết phục"], a: 1, why: "Greene cho rằng khi bạo lực và mệnh lệnh mất dần tính chính danh, ảnh hưởng gián tiếp trở thành con đường hiệu quả nhất." }
+    },
+    {
+      id: "phan-1", group: "phan-1", kind: "intro", title: "Dẫn nhập Phần I", match: "PHẦN I.",
+      sum: "Mỗi người đều có tiềm năng quyến rũ, nhưng ít ai nhận ra nó. Sự quyến rũ thành công thường bắt đầu từ tính cách, chứ không phải từ mưu mẹo. Greene giới thiệu chín kiểu người quyến rũ như chín 'chiếc bóng' để bạn nhận diện nét nào đã có sẵn trong mình và phát triển nó, đồng thời cảnh báo về kiểu Người không quyến rũ.",
+      keys: ["Tính cách là nền móng; kỹ thuật chỉ đến sau.", "Chín kiểu: Mỹ Nhân Ngư, Kẻ Ăn Chơi Phóng Đãng, Người Tình Lý Tưởng, Người Thích Ăn Diện, Người Tự Nhiên, Người Đỏm Dáng, Người Duyên Dáng, Người Có Uy Tín, Ngôi Sao.", "Hãy tìm kiểu gần với mình nhất, rồi phóng đại nó lên."],
+      qs: ["Trước khi đọc tiếp: bạn đoán mình gần với kiểu nào nhất trong chín kiểu?", "Có người nào quanh bạn mà bạn thấy có sức hút rất tự nhiên? Nét tính cách nào tạo nên điều đó?"],
+      lens: "Phân loại của Greene giống một bộ 'nguyên mẫu' văn hóa hơn là phân loại khoa học. Hãy dùng nó như tấm gương soi để tự hiểu, đừng coi nó là chiếc hộp đóng khung con người."
+    },
+    {
+      id: "siren", group: "phan-1", kind: "type", title: "Mỹ Nhân Ngư", match: "MỸ NHÂN NGƯ",
+      sum: "Mỹ Nhân Ngư mang đến cho người khác (thường là đàn ông) cảm giác được giải thoát khỏi trách nhiệm và lý trí. Sức hút của họ là sự kết hợp giữa năng lượng nhục cảm dồi dào, tính sân khấu và một chút nguy hiểm. Cleopatra và Marilyn Monroe là hai hình mẫu. Điều quan trọng không phải nhan sắc mà là khả năng tạo ra một ảo ảnh: giọng nói, cách xuất hiện, sự khác biệt hoàn toàn với đời thường.",
+      keys: ["Giọng nói và sự hiện diện thể chất là vũ khí đầu tiên.", "Tính sân khấu: mỗi lần xuất hiện là một màn trình diễn.", "Pha trộn giữa ngây thơ và gợi cảm, giữa vui vẻ và nguy hiểm.", "Điểm yếu: sự ghen tị của người cùng giới và nỗi lo khi tuổi tác làm phai sức hút."],
+      qs: ["Vì sao Greene nhấn mạnh giọng nói hơn cả nhan sắc?", "Trong thời đại mạng xã hội, ai là 'Mỹ Nhân Ngư' mà bạn biết? Họ tạo ảo ảnh bằng cách nào?", "Bạn nghĩ gì về cái giá mà Marilyn Monroe phải trả cho hình tượng này?"],
+      lens: "Chương này xoay quanh hình ảnh phụ nữ dưới góc nhìn đàn ông. Bạn có thể đọc nó như một nghiên cứu về sức mạnh của sự hiện diện và tính sân khấu, áp dụng được cho mọi giới tính.",
+      quiz: { q: "Theo Greene, nguồn sức mạnh chính của Mỹ Nhân Ngư là gì?", opts: ["Sự giàu có", "Mang đến ảo ảnh thoát khỏi trách nhiệm và đời thường", "Trí thông minh vượt trội", "Sự đáng tin cậy"], a: 1, why: "Mỹ Nhân Ngư hấp dẫn vì giúp người khác tạm quên gánh nặng, lý trí và thói quen thường ngày." }
+    },
+    {
+      id: "rake", group: "phan-1", kind: "type", title: "Kẻ Ăn Chơi Phóng Đãng", match: "KẺ ĂN CHƠI PHÓNG ĐÃNG",
+      sum: "Kẻ Ăn Chơi Phóng Đãng có ham muốn mãnh liệt đối với người khác giới và không che giấu điều đó. Người phụ nữ ở bên họ cảm thấy mình được khao khát tuyệt đối. Họ dùng lời nói hoa mỹ, sự liều lĩnh và tiếng xấu để hấp dẫn; tiếng xấu càng lớn, sự tò mò càng cao. Hình mẫu: Công tước Richelieu, Gabriele D'Annunzio, Don Juan. Bên dưới là ảo tưởng của người kia rằng mình sẽ là người cải hóa được kẻ phóng đãng.",
+      keys: ["Ham muốn chân thật và mãnh liệt có tính lây lan.", "Tiếng xấu trở thành một phần của sức hút.", "Ngôn từ say đắm là công cụ chính.", "Ảo tưởng 'cải hóa' là móc câu tâm lý của người bị quyến rũ."],
+      qs: ["Vì sao tiếng xấu đôi khi làm một người hấp dẫn hơn?", "'Ảo tưởng cải hóa' có còn phổ biến trong các mối quan hệ ngày nay không?", "Sự khác biệt giữa đam mê chân thật và màn kịch đam mê nằm ở đâu?"],
+      lens: "Chương này lãng mạn hóa những hành vi có thể gây tổn thương sâu. Đọc nó như một bài học nhận diện: dấu hiệu của kiểu người này giúp bạn tỉnh táo khi gặp họ.",
+      quiz: { q: "Móc câu tâm lý mà Kẻ Ăn Chơi Phóng Đãng khai thác ở đối phương là gì?", opts: ["Mong muốn được an toàn tài chính", "Ảo tưởng mình là người cải hóa được họ", "Nỗi sợ cô đơn tuổi già", "Mong muốn nổi tiếng"], a: 1, why: "Người kia tin rằng tình yêu của mình sẽ thay đổi được kẻ phóng đãng, và chính niềm tin ấy giữ họ lại." }
+    },
+    {
+      id: "ideal-lover", group: "phan-1", kind: "type", title: "Người Tình Lý Tưởng", match: "NGƯỜI TÌNH LÝ TƯỞNG",
+      sum: "Ai cũng mang trong lòng một giấc mơ về con người mình muốn trở thành hoặc người mình muốn được yêu. Người Tình Lý Tưởng có khả năng đọc được giấc mơ ấy và phản chiếu lại nó. Casanova biến mỗi cuộc gặp thành một cuộc phiêu lưu đúng với mong ước của từng người phụ nữ; Madame de Pompadour giữ chân vua Louis XV bằng cách liên tục làm mới thế giới của ông. Bí quyết: quan sát tỉ mỉ, gu thẩm mỹ, và sự kiên nhẫn.",
+      keys: ["Quan sát để tìm ra lý tưởng còn dang dở của người kia.", "Trở thành hình ảnh phản chiếu của lý tưởng ấy.", "Gu thẩm mỹ và sự chú ý đến chi tiết tạo nên sự lãng mạn.", "Điểm yếu: khoảng cách giữa ảo ảnh và thực tế, khi lý tưởng sụp đổ."],
+      qs: ["Bạn có một 'lý tưởng' về người yêu hay về bản thân mà người khác có thể chạm vào không?", "Phản chiếu mong ước của người khác là sự đồng cảm hay là sự đóng kịch?", "Vì sao Pompadour giữ được vị trí lâu hơn nhiều người tình khác của vua?"],
+      lens: "Phần lành mạnh của kiểu người này là sự chú tâm sâu sắc vào người khác. Phần rủi ro là bạn có thể đánh mất chính mình khi chỉ sống như tấm gương.",
+      quiz: { q: "Casanova quyến rũ bằng cách nào?", opts: ["Luôn tỏ ra lạnh lùng", "Biến mỗi cuộc gặp thành cuộc phiêu lưu đúng với mong ước của người phụ nữ", "Khoe khoang tài sản", "Hứa hôn với tất cả mọi người"], a: 1, why: "Casanova quan sát người phụ nữ để biết họ khao khát điều gì, rồi dựng nên chính trải nghiệm đó." }
+    },
+    {
+      id: "dandy", group: "phan-1", kind: "type", title: "Người Thích Ăn Diện", match: "NGƯỜI THÍCH ĂN DIỆN",
+      sum: "Người Thích Ăn Diện thách thức khuôn mẫu giới tính và quy ước xã hội. Họ mang vẻ đẹp lưỡng tính, phong cách riêng biệt và thái độ bất cần. Rudolph Valentino, Lou Andreas-Salomé, Beau Brummell là những hình mẫu. Sức hút đến từ sự tự do: người khác thấy ở họ điều mình bị cấm đoán. Họ không chạy theo mốt mà tạo ra mốt.",
+      keys: ["Lưỡng tính: pha trộn nét nam tính và nữ tính.", "Khác biệt nhưng có gu, không lố bịch.", "Thái độ ngạo nghễ, không cần sự chấp thuận của số đông.", "Điểm yếu: dễ bị xã hội trừng phạt hoặc xa lánh (như Oscar Wilde)."],
+      qs: ["Vì sao sự mập mờ về giới tính lại gây tò mò và hấp dẫn?", "Ai là 'Dandy' trong văn hóa đại chúng hiện nay?", "Bạn có dám khác biệt về phong cách không? Điều gì giữ bạn lại?"],
+      lens: "Chương này viết từ góc nhìn đầu những năm 2000 về giới tính; một số cách diễn đạt có thể cũ. Ý cốt lõi vẫn đáng nghĩ: sự tự do nội tâm thể hiện qua phong cách có sức hút rất lớn."
+    },
+    {
+      id: "natural", group: "phan-1", kind: "type", title: "Người Tự Nhiên", match: "NGƯỜI TỰ NHIÊN",
+      sum: "Người lớn luôn tiếc nuối thời thơ ấu. Người Tự Nhiên giữ được nét trẻ thơ: hồn nhiên, tinh nghịch, cởi mở và không toan tính (ít nhất là trông như vậy). Charlie Chaplin, Emma Hamilton, Josephine Baker là những ví dụ. Sự ngây thơ ấy làm người khác hạ phòng thủ, vì ai lại đề phòng một đứa trẻ?",
+      keys: ["Sự hồn nhiên làm người khác buông lỏng cảnh giác.", "Có nhiều biến thể: đứa trẻ ngây thơ, đứa trẻ tinh nghịch, đứa trẻ kỳ diệu, người tình vô tư.", "Tính tự nhiên tốt nhất là tự nhiên có kiểm soát.", "Điểm yếu: nét trẻ con trở nên khó chịu khi tuổi tác lớn dần."],
+      qs: ["Có lúc nào bạn bị thu hút bởi sự hồn nhiên của ai đó không? Vì sao?", "'Tự nhiên có chủ đích' có còn là tự nhiên không?", "Charlie Chaplin biến tuổi thơ khốn khó thành nét quyến rũ bằng cách nào?"],
+      lens: "Ý tưởng 'giả vờ tự nhiên' khá nghịch lý. Thử đọc theo hướng khác: giữ lại sự tò mò và vui chơi của trẻ con là điều quý cho chính bạn, không chỉ để thu hút người khác."
+    },
+    {
+      id: "coquette", group: "phan-1", kind: "type", title: "Người Đàn Bà Đỏm Dáng", match: "NGƯỜI ĐÀN BÀ ĐỎM DÁNG",
+      sum: "Người Đỏm Dáng là bậc thầy của trò nóng lạnh. Họ cho người khác hy vọng rồi rút lui, tạo ra vòng lặp khao khát. Sức mạnh cốt lõi là sự tự tại: họ có vẻ không cần ai, và chính điều đó khiến người khác muốn chinh phục họ. Josephine Bonaparte làm Napoleon điên đảo; Andy Warhol giữ mọi người quanh mình bằng sự lạnh nhạt bí ẩn.",
+      keys: ["Luân phiên ấm áp và lạnh lùng để giữ người khác trong trạng thái chờ đợi.", "Sự tự đủ (không cần ai) là thỏi nam châm.", "Ghen tuông và tam giác được dùng để kích thích.", "Điểm yếu: có thể khơi dậy giận dữ, và chính họ cũng có thể bị mắc kẹt trong sự lạnh lùng."],
+      qs: ["Vì sao sự thiếu chắc chắn lại làm ham muốn mạnh hơn?", "Bạn đã từng ở trong một mối quan hệ 'nóng lạnh' chưa? Cảm giác thế nào?", "Kiểu người này có điểm gì chung với cơ chế 'phần thưởng ngẫu nhiên' của mạng xã hội?"],
+      lens: "Tâm lý học gọi đây là củng cố gián đoạn, một cơ chế rất mạnh và cũng là dấu hiệu thường gặp của quan hệ độc hại. Nhận ra nó giúp bạn chủ động thoát ra.",
+      quiz: { q: "Cơ chế chính của Người Đỏm Dáng là gì?", opts: ["Luôn sẵn sàng và chiều chuộng", "Luân phiên nóng và lạnh, hy vọng và rút lui", "Dùng tiền bạc để giữ chân", "Nói thẳng mọi cảm xúc"], a: 1, why: "Sự luân phiên tạo ra bất định, và bất định nuôi dưỡng khao khát." }
+    },
+    {
+      id: "charmer", group: "phan-1", kind: "type", title: "Người Đàn Bà Duyên Dáng", match: "NGƯỜI ĐÀN BÀ DUYÊN DÁNG",
+      sum: "Người Duyên Dáng không dùng tình dục mà dùng sự dễ chịu. Họ khiến người khác cảm thấy mình thông minh, quan trọng và được lắng nghe. Disraeli chinh phục Nữ hoàng Victoria bằng sự tôn trọng và tâng bốc khéo léo; Pamela Harriman trở thành tấm gương phản chiếu cho những người đàn ông quyền lực; Chu Ân Lai xoa dịu Tưởng Giới Thạch trong tình thế căng thẳng. Đây là kiểu quyến rũ hữu dụng nhất trong đời sống xã hội và chính trị.",
+      keys: ["Đặt người kia làm trung tâm; nói về họ, không nói về mình.", "Mang lại sự dễ chịu và an ủi, tránh tranh cãi.", "Làm người kia thấy mình thông minh hơn.", "Biết dùng sự hài hước nhẹ nhàng và kiên nhẫn.", "Cảnh giác với 'Túi gió': người hay tranh cãi thì đừng đáp trả nhiều."],
+      qs: ["Gần đây ai làm bạn thấy dễ chịu nhất khi nói chuyện? Họ đã làm gì?", "Sự duyên dáng có khác gì với nịnh bợ?", "Bạn có thể áp dụng bài học nào của chương này vào công việc ngay tuần này?"],
+      lens: "Đây là chương có nhiều bài học tích cực nhất: lắng nghe, tôn trọng, làm người khác thấy được trân trọng. Điều đó chỉ thành thao túng khi nó che giấu một mục đích gây hại.",
+      quiz: { q: "Disraeli quyến rũ Nữ hoàng Victoria chủ yếu bằng cách nào?", opts: ["Thách thức quyền lực của bà", "Làm bà cảm thấy mình quan trọng, thông minh và được tôn trọng", "Tạo ra scandal", "Giữ khoảng cách lạnh lùng"], a: 1, why: "Người Duyên Dáng làm người khác thấy tốt hơn về chính họ." }
+    },
+    {
+      id: "charismatic", group: "phan-1", kind: "type", title: "Người Có Uy Tín", match: "NGƯỜI CÓ UY TÍN",
+      sum: "Uy tín (charisma) là sự tự tin tỏa ra từ bên trong, một mục đích sống rõ ràng mà người khác không có. Người Có Uy Tín thường có niềm tin mãnh liệt, sự táo bạo, và một chút bí ẩn khiến họ khác thường. Rasputin, de Gaulle, Eva Perón, Malcolm X, Elvis là những ví dụ được nhắc đến. Greene liệt kê các phẩm chất: mục đích, bí ẩn, vẻ thánh thiện, tài hùng biện, tính sân khấu, sự khác thường, nhiệt huyết, sự dễ tổn thương, tinh thần phiêu lưu, sức hút từ ánh mắt.",
+      keys: ["Mục đích rõ ràng tạo sức hút; người ta theo những ai biết mình đi đâu.", "Sự tự tin phải bộc lộ ra ngoài qua giọng nói, ánh mắt, cử chỉ.", "Khủng hoảng là đất diễn của người có uy tín.", "Điểm yếu: sự vỡ mộng, và uy tín tan dần khi trở thành thói quen."],
+      qs: ["Ai là người có uy tín nhất mà bạn từng gặp? Phẩm chất nào trong danh sách của Greene họ có?", "Uy tín có thể rèn luyện được không, hay là bẩm sinh?", "Vì sao những người có uy tín thường xuất hiện trong thời kỳ khủng hoảng?"],
+      lens: "Uy tín là con dao hai lưỡi: nó tạo ra những nhà lãnh đạo truyền cảm hứng và cả những kẻ mị dân. Hãy tự hỏi khi bị cuốn theo một người: mục đích của họ là gì?"
+    },
+    {
+      id: "star", group: "phan-1", kind: "type", title: "Ngôi Sao", match: "NGÔI SAO",
+      sum: "Ngôi Sao giống như hình ảnh trên màn bạc: lấp lánh, xa cách, đủ mơ hồ để mọi người phóng chiếu ước mơ của mình lên. Có hai loại: Ngôi Sao huyền thoại (như John F. Kennedy, gắn với những câu chuyện lớn) và Ngôi Sao huyền ảo (như Marlene Dietrich, xa xôi và thần bí). Bí quyết là giữ khoảng cách và kiểm soát hình ảnh.",
+      keys: ["Khoảng cách và sự bí ẩn khiến người khác tự lấp đầy bằng tưởng tượng.", "Hình ảnh được dàn dựng như một tác phẩm.", "Ngôi sao chính trị dùng biểu tượng và câu chuyện để thu hút đám đông.", "Điểm yếu: phơi bày quá nhiều sẽ làm ánh sao tắt."],
+      qs: ["Thời mạng xã hội, ai cũng có thể làm 'ngôi sao'. Điều đó làm khoảng cách và bí ẩn còn quan trọng không?", "Một chính trị gia hiện nay có hình ảnh 'ngôi sao' kiểu Kennedy?", "Bạn có giữ điều gì bí ẩn về mình không?"],
+      lens: "Ngôi Sao sống bằng sự phóng chiếu của người khác, điều này có thể khiến họ cô đơn sau màn ảnh. Hiểu cơ chế này giúp ta tỉnh táo khi thần tượng hóa ai đó."
+    },
+    {
+      id: "anti-seducer", group: "phan-1", kind: "type", title: "Người Không Quyến Rũ", match: "NGƯỜI KHÔNG QUYẾN RŨ",
+      sum: "Nếu người quyến rũ thu hút thì Người Không Quyến Rũ đẩy người khác ra xa. Gốc rễ chung là sự bất an và chỉ biết nghĩ đến mình. Greene liệt kê các dạng: kẻ thô bạo, kẻ làm người khác ngộp thở, kẻ thích giảng đạo đức, kẻ keo kiệt, kẻ vụng về, kẻ nói nhiều (Túi gió), kẻ hay phản ứng, kẻ thô tục. Các câu chuyện về Claudius và những kẻ thất bại khác minh họa điều này.",
+      keys: ["Bất an và vị kỷ là căn nguyên của mọi kiểu 'không quyến rũ'.", "Nhận diện để loại bỏ những nét này khỏi chính mình.", "Với người hay tranh cãi: gật đầu, đồng ý cho qua, rồi cắt ngắn cuộc nói chuyện."],
+      qs: ["Thành thật: bạn thấy mình có nét nào trong danh sách này không?", "Vì sao sự bất an lại dễ bị người khác nhận ra như vậy?", "Bạn đã bao giờ phải đối phó với một 'Túi gió' chưa? Bạn xử lý thế nào?"],
+      lens: "Đây là chương có giá trị tự soi xét lớn nhất trong Phần I. Bỏ đi những thói quen gây khó chịu đôi khi hiệu quả hơn mọi kỹ thuật quyến rũ.",
+      quiz: { q: "Theo Greene, gốc rễ chung của Người Không Quyến Rũ là gì?", opts: ["Thiếu tiền", "Sự bất an và chỉ biết nghĩ đến mình", "Ngoại hình kém", "Quá thông minh"], a: 1, why: "Người bất an và vị kỷ không thể tập trung vào người khác, nên họ không thể quyến rũ." }
+    },
+    {
+      id: "victims", group: "phan-1", kind: "bridge", title: "Nạn nhân – mười tám loại", match: "NẠN NHÂN CỦA NGHỆ THUẬT QUYẾN RŨ",
+      sum: "Cầu nối giữa hai phần: mỗi người đều thiếu một điều gì đó (phiêu lưu, sự quan tâm, lãng mạn, kích thích tinh thần...). Greene phân 18 loại 'nạn nhân' theo khoảng trống bên trong họ, như kẻ chơi bời đã hoàn lương, người mộng mơ thất vọng, hoàng đế được nuông chiều, người mới vào đời, người cứu nguy, người thầy, người đẹp, nhà lãnh đạo cô đơn... Bài học then chốt: nhìn xuyên qua vẻ ngoài. Người nhút nhát có thể khao khát làm ngôi sao; người đoan trang có thể khao khát một trải nghiệm hư hỏng.",
+      keys: ["Khoảng trống bên trong mới là điều quyết định, không phải vẻ ngoài.", "Bạn quyến rũ được người khác khi bạn mang đến thứ họ thiếu.", "Thường thì người ta khao khát điều ngược lại với hình ảnh họ thể hiện."],
+      qs: ["Nếu soi mình vào 18 loại, bạn thấy mình là loại nào? Bạn thiếu điều gì?", "Biết điểm yếu của mình giúp bạn tự vệ thế nào trước người muốn thao túng bạn?", "Có loại nào làm bạn bất ngờ không?"],
+      lens: "Chữ 'nạn nhân' cho thấy góc nhìn của kẻ săn mồi. Đảo ngược nó: đọc chương này để hiểu nhu cầu của người thân, và để nhận ra lỗ hổng nào của mình dễ bị khai thác."
+    },
+    {
+      id: "phan-2", group: "gd-1", kind: "intro", title: "Dẫn nhập Phần II", match: "PHẦN II.",
+      sum: "Lỗi lớn nhất khi quyến rũ là quá chú tâm vào bản thân và quá vội vàng. Phần II trình bày quyến rũ như một quá trình gồm bốn giai đoạn, mỗi giai đoạn có mục tiêu tâm lý riêng: tách người kia khỏi thế giới quen thuộc, đánh lạc hướng để tạo thích thú và bối rối, đẩy cảm xúc đến 'vách đứng', và cuối cùng là chinh phục. Thời gian và sự kiên nhẫn là chìa khóa.",
+      keys: ["Quyến rũ là quá trình, không phải một hành động.", "Bốn giai đoạn: Phân tách → Đánh lạc hướng → Vách đứng → Chinh phục.", "Tôn trọng nhịp độ giúp phá vỡ phòng vệ và khiến người kia thật sự rung động."],
+      qs: ["Vì sao sự vội vàng lại giết chết sự quyến rũ?", "Bạn có thấy cấu trúc bốn giai đoạn này trong các câu chuyện tình yêu hay chiến dịch quảng cáo mà bạn biết không?"],
+      lens: "Cấu trúc này có thể đọc như một bản đồ của các kịch bản thao túng, và cũng như một bản đồ để bạn nhận ra mình đang ở đâu trong một mối quan hệ."
+    },
+    {
+      id: "gd-1", group: "gd-1", kind: "phase", title: "Giai đoạn 1: Phân tách – khơi gợi sự quan tâm và mong muốn", match: "GIAI ĐOẠN 1",
+      sum: "Mục tiêu: tách người kia ra khỏi thế giới khép kín hằng ngày của họ và lấp đầy tâm trí họ bằng hình ảnh của bạn. Gồm 8 bước: chọn đúng người, tiếp cận gián tiếp, gửi tín hiệu khó hiểu, tỏ ra đáng khao khát, tạo nhu cầu, ám chỉ, đi vào tâm hồn, và cám dỗ.",
+      keys: ["Từ chú ý → quan tâm → khao khát.", "Với người dè dặt: tiếp cận chậm, làm bạn trước.", "Với người đang chán: dùng bí ẩn và kịch tính."],
+      qs: ["Theo bạn, bước nào trong giai đoạn này quan trọng nhất?"]
+    },
+    {
+      id: "c1", group: "gd-1", kind: "step", step: 1, title: "1. Chọn nạn nhân phù hợp", match: "1. CHỌN NẠN NHÂN",
+      sum: "Mọi thứ phụ thuộc vào việc chọn đúng người. Người phù hợp là người có một khoảng trống mà bạn có thể lấp đầy và cũng thấy ở bạn điều gì đó lạ lẫm. Họ thường cô đơn, chán nản hoặc vừa trải qua biến cố. Người hoàn toàn hài lòng với cuộc sống rất khó bị quyến rũ. Hãy chọn người khiến bạn cảm thấy một sức căng tự nhiên, nhưng đừng chọn kẻ quá dễ dãi, vì chinh phục không có thử thách sẽ nhạt nhẽo.",
+      keys: ["Tìm người có khoảng trống mà bạn lấp được.", "Sự khác biệt giữa hai người tạo nên sức căng hấp dẫn.", "Tránh người quá dễ hoặc người hoàn toàn mãn nguyện.", "Hành động 'chuẩn bị cho cuộc săn': quan sát trước khi tiếp cận."],
+      qs: ["Áp dụng ngược: bạn đang có 'khoảng trống' nào mà người khác có thể nhắm vào?", "Trong kinh doanh, bước 'chọn đúng khách hàng' có giống bước này không?", "Vì sao người hạnh phúc trọn vẹn khó bị quyến rũ?"],
+      lens: "Nhắm vào người đang tổn thương là đặc điểm của thao túng. Nhưng ý 'mang đến điều người kia thật sự thiếu' cũng là nền tảng của mọi mối quan hệ tốt và mọi sản phẩm tốt.",
+      quiz: { q: "Theo chương 1, ai là người khó bị quyến rũ nhất?", opts: ["Người cô đơn", "Người vừa trải qua biến cố", "Người hoàn toàn hài lòng với cuộc sống", "Người đang chán nản"], a: 2, why: "Không có khoảng trống để lấp đầy thì sự quyến rũ không có chỗ bám." }
+    },
+    {
+      id: "c2", group: "gd-1", kind: "step", step: 2, title: "2. Vờ tạo cảm giác an toàn – tiếp cận gián tiếp", match: "2. VỜ TẠO CẢM GIÁC AN TOÀN",
+      sum: "Tiếp cận trực diện quá sớm sẽ khiến người kia dựng hàng rào phòng thủ. Hãy đến từ bên cạnh: trở thành bạn, người tâm giao, người không có vẻ đe dọa. Khi họ đã thả lỏng, bạn mới dần chuyển sang một thứ tình cảm khác. Đôi khi có thể tiếp cận qua một người trung gian hay một nhóm bạn chung.",
+      keys: ["Làm bạn trước, để người kia hạ cảnh giác.", "Tránh để lộ ý đồ quá sớm.", "Tiếp cận qua người trung gian hoặc vòng xã giao chung.", "Khi thời cơ đến, sự chuyển đổi từ bạn sang người tình gây bất ngờ thú vị."],
+      qs: ["Bạn nghĩ gì về chiến lược 'làm bạn trước' trong thực tế?", "Trong bán hàng, tiếp cận gián tiếp trông như thế nào?", "Làm sao nhận ra một tình bạn đang được 'dùng làm bình phong'?"],
+      lens: "Có sự khác biệt giữa một tình bạn chân thành phát triển thành tình yêu và một tình bạn giả vờ để tiếp cận. Khác biệt nằm ở sự trung thực về ý định."
+    },
+    {
+      id: "c3", group: "gd-1", kind: "step", step: 3, title: "3. Phát những tín hiệu khó hiểu", match: "3. PHÁT NHỮNG TÍN HIỆU",
+      sum: "Khi đã có sự chú ý, hãy giữ nó bằng sự bí ẩn. Những tín hiệu trái ngược nhau (vừa dịu dàng vừa thô ráp, vừa ngây thơ vừa từng trải) khiến người kia không thể 'đóng hồ sơ' về bạn, họ phải tiếp tục nghĩ về bạn để giải mã. Sự rõ ràng và dễ đoán là kẻ thù của sự hấp dẫn.",
+      keys: ["Bí ẩn giữ được sự chú ý lâu hơn vẻ đẹp.", "Pha trộn những nét tính cách đối lập.", "Để lộ một chút bí mật hoặc mặt tối.", "Đừng tiết lộ tất cả về mình."],
+      qs: ["Có ai mà bạn 'không thể hiểu nổi' và vì vậy cứ nghĩ về họ mãi?", "Bí ẩn có thể đi quá xa đến mức gây khó chịu không?", "Bạn có nét đối lập nào trong tính cách mình có thể là điểm hấp dẫn?"],
+      lens: "Sự phức tạp thật của con người vốn đã thú vị. Bạn không cần dựng lên bí ẩn giả; chỉ cần đừng vội phơi bày mọi thứ.",
+      quiz: { q: "Vì sao tín hiệu trái ngược lại hấp dẫn?", opts: ["Vì người ta thích sự rõ ràng", "Vì người kia không thể phân loại bạn và phải tiếp tục nghĩ về bạn", "Vì nó làm bạn trông giàu có", "Vì nó khiến người khác sợ hãi"], a: 1, why: "Một câu đố chưa giải luôn chiếm chỗ trong tâm trí." }
+    },
+    {
+      id: "c4", group: "gd-1", kind: "step", step: 4, title: "4. Tỏ ra là thứ mọi người muốn chiếm hữu – tạo thế tam giác", match: "4. TỎ RA LÀ THỨ",
+      sum: "Con người muốn thứ mà người khác muốn. Một người được nhiều người theo đuổi trông có giá trị hơn. Hãy tạo ra tam giác: để người kia thấy bạn được người khác quan tâm, xây dựng danh tiếng, xuất hiện cùng những người hấp dẫn. Sự ghen tị và cạnh tranh khiến ham muốn bùng lên.",
+      keys: ["Bằng chứng xã hội: được nhiều người muốn = có giá trị.", "Danh tiếng đi trước bạn.", "Tam giác tình cảm kích thích sự cạnh tranh.", "Đừng tỏ ra quá sẵn có."],
+      qs: ["Hiệu ứng 'hàng đang hot' trong mua sắm có giống cơ chế này không?", "Bạn từng thấy ai hấp dẫn hơn chỉ vì người khác đang thích họ?", "Chơi trò tam giác trong một mối quan hệ thật thì hậu quả là gì?"],
+      lens: "Đây là 'bằng chứng xã hội', một trong những nguyên tắc thuyết phục được nghiên cứu kỹ nhất. Trong tình cảm, cố tình gây ghen tuông thường làm mất lòng tin."
+    },
+    {
+      id: "c5", group: "gd-1", kind: "step", step: 5, title: "5. Tạo nhu cầu – khơi gợi lo lắng và bất mãn", match: "5. TẠO NHU CẦU",
+      sum: "Người hoàn toàn hài lòng thì không thể bị quyến rũ. Vì vậy, hãy khơi lên sự bất mãn: cho người kia thấy cuộc sống của họ thiếu phiêu lưu, thiếu lãng mạn, thiếu ý nghĩa. Khi vết thương đã mở, bạn xuất hiện như người có thể lấp đầy nó. Sự lo lắng và khao khát đi liền với nhau.",
+      keys: ["Gợi ra khoảng trống: 'cuộc sống của bạn đang thiếu điều gì đó'.", "Bạn trở thành lời giải cho chính vấn đề bạn khơi lên.", "Ám chỉ tinh tế hiệu quả hơn chỉ trích thẳng."],
+      qs: ["Quảng cáo đã làm điều này với bạn như thế nào? Nêu một ví dụ cụ thể.", "Có khác biệt gì giữa giúp ai nhận ra điều họ thật sự muốn và cố tình khiến họ bất mãn?", "Bạn có đang bất mãn vì một nhu cầu do người khác tạo ra không?"],
+      lens: "Đây là chiến thuật cổ điển của tiếp thị và cũng là của kẻ thao túng. Câu hỏi tự vệ hữu ích: 'Mình cảm thấy thiếu điều này từ trước, hay từ khi gặp người/sản phẩm này?'",
+      quiz: { q: "Chiến lược của chương 5 là gì?", opts: ["Làm người kia hoàn toàn mãn nguyện", "Khơi lên sự bất mãn rồi xuất hiện như lời giải", "Tránh mọi cảm xúc tiêu cực", "Tặng quà đắt tiền"], a: 1, why: "Nhu cầu phải được tạo ra trước, rồi người quyến rũ mới có chỗ để lấp đầy." }
+    },
+    {
+      id: "c6", group: "gd-1", kind: "step", step: 6, title: "6. Làm chủ nghệ thuật tác động", match: "6. LÀM CHỦ NGHỆ THUẬT",
+      sum: "Nói thẳng thì dễ bị chống cự; ám chỉ thì lọt vào tiềm thức. Hãy gieo ý tưởng qua những lời nói bâng quơ, ánh mắt, cử chỉ, món quà mang ý nghĩa ngầm. Người kia sẽ tưởng rằng ý nghĩ ấy là của chính họ. Sự ám chỉ hoạt động trong vùng mơ hồ giữa lời nói và im lặng.",
+      keys: ["Gieo ý tưởng gián tiếp để tránh sự kháng cự.", "Ánh mắt và cử chỉ nói nhiều hơn lời.", "Để người kia tự 'phát hiện' ra ý tưởng.", "Lời nói hai nghĩa tạo khoảng trống cho tưởng tượng."],
+      qs: ["Bạn có nhận ra lần nào mình bị 'gieo' ý tưởng mà tưởng đó là ý mình không?", "Ám chỉ có thể dùng thế nào trong giáo dục hay giao tiếp ở công sở?", "Vì sao con người tin vào kết luận tự mình rút ra hơn là điều được bảo?"],
+      lens: "Tâm lý học xác nhận người ta tin những kết luận tự rút ra hơn. Đây là kỹ năng giao tiếp mạnh, và chính vì mạnh nên cần dùng có trách nhiệm."
+    },
+    {
+      id: "c7", group: "gd-1", kind: "step", step: 7, title: "7. Đi vào tâm hồn", match: "7. ĐI VÀO TÂM HỒN",
+      sum: "Hầu hết mọi người khép kín trong thế giới riêng và bướng bỉnh. Cách để bước vào là chiều theo tâm trạng của họ, phản chiếu cảm xúc của họ, chơi theo luật của họ. Khi bạn trở thành tấm gương, họ hạ phòng thủ và cảm thấy được thấu hiểu. Chỉ khi đã ở bên trong, bạn mới bắt đầu dẫn dắt.",
+      keys: ["Phản chiếu tâm trạng và giá trị của người kia.", "Chiều theo trước, dẫn dắt sau.", "Cảm giác được thấu hiểu là liều thuốc mê mạnh.", "Hãy để họ thấy giá trị của chính họ qua bạn."],
+      qs: ["Lần gần nhất bạn cảm thấy 'được hiểu' là khi nào? Người kia đã làm gì?", "Phản chiếu khác gì với mất bản sắc?", "Kỹ thuật này có thể giúp bạn hòa giải một mâu thuẫn không?"],
+      lens: "Đồng cảm thật và phản chiếu có tính toán trông giống nhau bên ngoài. Điểm khác là động cơ, và theo thời gian người kia thường cảm nhận được động cơ."
+    },
+    {
+      id: "c8", group: "gd-1", kind: "step", step: 8, title: "8. Tạo cám dỗ", match: "8. TẠO CÁM DỖ",
+      sum: "Lôi người kia vào cuộc quyến rũ bằng một cám dỗ không thể cưỡng lại: hứa hẹn một niềm vui, một cuộc phiêu lưu, một điều cấm kỵ. Hãy tìm điểm yếu, điều họ khao khát mà chưa dám làm, rồi cho họ thấy rằng bạn là chìa khóa. Đừng thỏa mãn ngay; cám dỗ sống bằng sự trì hoãn.",
+      keys: ["Tìm đúng điểm yếu, ước muốn bị kìm nén của người kia.", "Hứa hẹn ngầm, đừng trao trọn ngay.", "Sự trì hoãn làm cám dỗ mạnh hơn.", "Giúp người kia vượt qua cảm giác tội lỗi."],
+      qs: ["Cám dỗ nào trong đời bạn mạnh nhất vì nó bị trì hoãn?", "Cách các nền tảng giải trí giữ chân bạn có giống chương này không?", "Đâu là ranh giới giữa gợi mở một trải nghiệm mới và dụ dỗ?"],
+      lens: "Hiểu cơ chế cám dỗ là công cụ tự chủ tốt: biết được 'mồi' trông như thế nào giúp bạn chọn có cắn câu hay không."
+    },
+    {
+      id: "gd-2", group: "gd-2", kind: "phase", title: "Giai đoạn 2: Đánh lạc hướng – tạo thích thú và khó hiểu", match: "GIAI ĐOẠN 2",
+      sum: "Khi người kia đã quan tâm, cần đẩy họ đi xa hơn đến mức không thể quay lại. Mục tiêu: tạo niềm vui xen lẫn bối rối, giữ họ trong trạng thái hồi hộp, dùng lời nói, chi tiết, sự vắng mặt, sự yếu đuối có chủ ý, ảo ảnh và sự cô lập (bước 9 đến 15).",
+      keys: ["Bất ngờ và hồi hộp giữ người kia không kịp suy nghĩ.", "Cảm xúc thay thế lý trí.", "Đưa người kia dần ra khỏi vùng an toàn."],
+      qs: ["Vì sao sự bối rối lại làm người ta dễ bị dẫn dắt hơn?"]
+    },
+    {
+      id: "c9", group: "gd-2", kind: "step", step: 9, title: "9. Làm họ hồi hộp – tiếp theo sẽ là gì?", match: "9. LÀM HỌ HỒI HỘP",
+      sum: "Khoảnh khắc người kia đoán được bước tiếp theo của bạn là lúc sức hút bắt đầu tan. Hãy giữ họ trong trạng thái hồi hộp: những bất ngờ, những thay đổi đột ngột, những chuyến đi bất chợt. Casanova là bậc thầy về điều này. Sự bất ngờ khiến người kia cảm thấy cuộc sống bên bạn thú vị hơn cuộc sống thường ngày.",
+      keys: ["Sự dễ đoán giết chết sự hấp dẫn.", "Bất ngờ được tính toán kỹ.", "Mỗi bất ngờ là một cơ hội để tiến thêm một bước.", "Duy trì cảm giác 'phiêu lưu'."],
+      qs: ["Điều bất ngờ dễ thương nhất mà ai đó từng làm cho bạn là gì?", "Trong các mối quan hệ lâu dài, làm sao giữ được yếu tố bất ngờ?", "Có khi nào bất ngờ làm bạn khó chịu thay vì thích thú?"],
+      lens: "Đây là một bài học hữu ích cho các cặp đôi lâu năm: sự mới mẻ nuôi dưỡng hứng thú. Không cần thao túng, chỉ cần chủ động làm mới.",
+      quiz: { q: "Theo chương 9, khoảnh khắc nào khiến sức hút bắt đầu tan?", opts: ["Khi bạn tặng quà", "Khi người kia đoán được bước tiếp theo của bạn", "Khi bạn vắng mặt", "Khi bạn nói nhiều"], a: 1, why: "Sự dễ đoán biến bạn thành một phần của đời thường." }
+    },
+    {
+      id: "c10", group: "gd-2", kind: "step", step: 10, title: "10. Dùng sức mạnh hủy hoại của lời nói để gây mơ hồ", match: "10. DÙNG SỨC MẠNH",
+      sum: "Ngôn từ có thể làm người ta say. Hãy nói với cảm xúc chứ không phải lý trí: tâng bốc, hứa hẹn mơ hồ, nói về họ, dùng ngôn ngữ gợi hình. Đừng tranh luận, đừng nói về bản thân quá nhiều. Viết thư cũng là công cụ mạnh vì người ta đọc lại nhiều lần. Trong chính trị, những lời hùng biện đánh vào cảm xúc có sức lay động đám đông.",
+      keys: ["Nói với cảm xúc, không nói với lý trí.", "Lời nói nên mơ hồ đủ để người kia tự điền vào.", "Tâng bốc khéo léo, đúng điểm người kia tự ti.", "Thư từ là vũ khí lâu dài."],
+      qs: ["Câu nói nào từng làm bạn rung động mạnh? Vì sao nó hiệu quả?", "Hùng biện chính trị hiện nay có dùng 'ngôn ngữ say' này không?", "Làm sao phân biệt lời khen chân thành với tâng bốc có chủ đích?"],
+      lens: "Ngôn từ cảm xúc là nền tảng của văn chương và diễn thuyết. Cảnh báo: khi lời nói càng mơ hồ và đẹp đẽ, hãy càng hỏi 'cụ thể là gì?'"
+    },
+    {
+      id: "c11", group: "gd-2", kind: "step", step: 11, title: "11. Để tâm đến tiểu tiết", match: "11. ĐỂ TÂM ĐẾN",
+      sum: "Lời nói hoa mỹ có thể khiến người ta nghi ngờ, còn những chi tiết nhỏ thì đi thẳng vào cảm xúc: một món quà đúng ý, trang phục chu đáo, một nghi thức nhỏ, sự chú ý đến khẩu vị của người kia. Chi tiết cho thấy bạn đã dành tâm trí cho họ. Người quý tộc thời Heian (Nhật Bản) là ví dụ về văn hóa coi trọng từng nét thư pháp, từng mùi hương.",
+      keys: ["Chi tiết tác động đến giác quan và cảm xúc trực tiếp.", "Quà tặng có ý nghĩa quan trọng hơn quà đắt tiền.", "Chi tiết giúp người kia sa vào khoảnh khắc hiện tại.", "Sự chu đáo cho thấy bạn thật sự để ý."],
+      qs: ["Chi tiết nhỏ nào từng khiến bạn cảm động hơn cả một món quà lớn?", "Áp dụng chương này vào dịch vụ khách hàng sẽ như thế nào?", "Bạn có thể làm một chi tiết nhỏ nào cho người thân trong tuần này?"],
+      lens: "Đây là một trong những chương dễ áp dụng tích cực nhất: sự chú tâm đến chi tiết là ngôn ngữ của quan tâm."
+    },
+    {
+      id: "c12", group: "gd-2", kind: "step", step: 12, title: "12. Thơ hóa sự hiện diện của bạn", match: "12. THƠ HÓA",
+      sum: "Khi vắng mặt, bạn có thể trở nên mạnh mẽ hơn khi có mặt. Hãy để người kia nghĩ về bạn: biến mất đúng lúc, gắn mình với những hình ảnh đẹp, những kỷ niệm thi vị. Stendhal gọi đây là 'kết tinh': khi xa nhau, người yêu tự tô vẽ người kia bằng mọi điều tốt đẹp. Đừng để mình trở nên quen thuộc và nhàm chán.",
+      keys: ["Vắng mặt đúng lúc kích thích tưởng tượng.", "Gắn bản thân với biểu tượng và kỷ niệm đẹp.", "Sự 'kết tinh' của Stendhal: người kia tự lý tưởng hóa bạn.", "Tránh quá quen thuộc."],
+      qs: ["Bạn có từng lý tưởng hóa ai đó khi họ ở xa không?", "Trong thời đại nhắn tin liên tục, 'vắng mặt' còn khả thi không?", "Vì sao sự quen thuộc có thể làm phai đi sức hút?"],
+      lens: "Lý tưởng hóa là một phần của yêu đương, nhưng mối quan hệ bền vững phải sống được qua lúc người kia thấy mình một cách chân thật."
+    },
+    {
+      id: "c13", group: "gd-2", kind: "step", step: 13, title: "13. Tỏ ra yếu ớt bằng sự mong manh có chủ ý", match: "13. TỎ RA YẾU",
+      sum: "Quá nhiều sự điều khiển sẽ làm người kia nghi ngờ. Hãy bộc lộ một chút yếu đuối, ngượng ngùng, xúc động; cho thấy chính bạn cũng bị cuốn theo. Sự mong manh làm người kia cảm thấy an toàn và có quyền lực, và họ hạ phòng thủ. Đồng thời nó cho thấy bạn là con người, không phải kẻ săn mồi lạnh lùng.",
+      keys: ["Yếu đuối có chủ ý làm giảm nghi ngờ.", "Cho thấy bạn cũng bị cảm xúc chi phối.", "Người kia cảm thấy mình có quyền lực và an toàn.", "Đỏ mặt, ngập ngừng có thể quyến rũ hơn sự hoàn hảo."],
+      qs: ["Vì sao chúng ta thấy những người hơi vụng về lại đáng yêu?", "Bộc lộ điểm yếu thật và 'diễn' điểm yếu khác nhau ra sao?", "Bạn có dám cho người khác thấy điểm yếu của mình không?"],
+      lens: "Nghiên cứu về 'hiệu ứng vụng về' (pratfall effect) cho thấy một chút sai sót khiến người có năng lực đáng mến hơn. Sự dễ tổn thương thật là nền tảng của gắn kết."
+    },
+    {
+      id: "c14", group: "gd-2", kind: "step", step: 14, title: "14. Xóa bỏ ranh giới ước muốn và hiện thực – một ảo giác hoàn hảo", match: "14. XÓA BỎ RANH GIỚI",
+      sum: "Ai cũng thất vọng phần nào với hiện thực. Hãy cho người kia một ảo ảnh hoàn hảo: hiện thực hóa những tưởng tượng của họ, đóng đúng vai mà họ mơ thấy. Câu chuyện về điệp viên Shi Pei Pu và nhà ngoại giao Bernard Boursicot cho thấy ảo ảnh có thể mạnh đến mức che lấp cả sự thật hiển nhiên. Bạn càng tạo ra được một thế giới tưởng tượng hoàn chỉnh, người kia càng chìm sâu.",
+      keys: ["Con người khao khát được sống trong giấc mơ của mình.", "Đóng vai theo đúng tưởng tượng của người kia.", "Ảo ảnh có thể mạnh hơn bằng chứng.", "Dàn dựng bối cảnh như một vở kịch."],
+      qs: ["Câu chuyện Shi Pei Pu – Boursicot nói gì về sức mạnh của niềm tin?", "Chúng ta có tự lừa mình trong tình yêu không?", "Ngành giải trí và du lịch bán 'ảo giác hoàn hảo' như thế nào?"],
+      lens: "Ảo giác hoàn hảo có thể là món quà (một vở kịch, một kỳ nghỉ) hoặc một cái bẫy (lừa đảo tình cảm). Điểm khác biệt là người kia có biết và đồng ý tham gia hay không.",
+      quiz: { q: "Bài học từ câu chuyện Shi Pei Pu – Boursicot là gì?", opts: ["Ngoại giao luôn trung thực", "Ảo ảnh đủ mạnh có thể che lấp cả sự thật hiển nhiên", "Gián điệp không bao giờ thành công", "Tình yêu luôn sáng suốt"], a: 1, why: "Khi người ta muốn tin vào giấc mơ, họ sẽ bỏ qua bằng chứng trái ngược." }
+    },
+    {
+      id: "c15", group: "gd-2", kind: "step", step: 15, title: "15. Cô lập nạn nhân", match: "15. CÔ LẬP",
+      sum: "Người bị cô lập trở nên yếu ớt. Hãy dần tách người kia khỏi bạn bè, gia đình, thói quen, những thứ khiến họ cảm thấy an toàn và tỉnh táo. Đưa họ đến những nơi xa lạ, cho họ thấy rằng thế giới cũ thật tẻ nhạt. Khi chỉ còn bạn bên cạnh, ảnh hưởng của bạn là tuyệt đối.",
+      keys: ["Tách khỏi môi trường quen thuộc làm suy yếu phòng vệ.", "Du lịch và nơi chốn mới giúp quá trình nhanh hơn.", "Biến bạn thành điểm tựa duy nhất.", "Gieo nghi ngờ về những ảnh hưởng cũ."],
+      qs: ["Đây là một trong những dấu hiệu rõ nhất của quan hệ kiểm soát. Bạn có nhận ra nó trong câu chuyện nào quanh mình không?", "Vì sao những giáo phái và tổ chức đa cấp đều dùng chiến thuật này?", "Làm sao để giữ được 'mạng lưới an toàn' của mình khi đang yêu?"],
+      lens: "Cô lập là dấu hiệu cảnh báo kinh điển của bạo hành tình cảm và các nhóm thao túng. Nếu ai đó dần khiến bạn xa bạn bè và gia đình, đó là lúc cần dừng lại và nói chuyện với người bạn tin tưởng.",
+      quiz: { q: "Trong đời thực, chiến thuật cô lập là dấu hiệu của điều gì?", opts: ["Một tình yêu lãng mạn lành mạnh", "Quan hệ kiểm soát và thao túng", "Sự độc lập", "Tình bạn bền vững"], a: 1, why: "Tách một người khỏi mạng lưới hỗ trợ là kỹ thuật phổ biến của sự kiểm soát." }
+    },
+    {
+      id: "gd-3", group: "gd-3", kind: "phase", title: "Giai đoạn 3: Vách đứng – gây ấn tượng mạnh bằng những biện pháp đặc biệt", match: "GIAI ĐOẠN 3",
+      sum: "Người kia đã bị cuốn hút, nhưng cần đẩy cảm xúc lên cao trào. Giai đoạn này dùng các biện pháp mạnh: chứng tỏ bản thân, đưa người kia về trạng thái trẻ thơ, khơi dậy điều cấm kỵ, dùng mồi tinh thần, và pha trộn khoái cảm với đau đớn (bước 16 đến 20).",
+      keys: ["Cảm xúc phải được đẩy đến 'vách đứng'.", "Những biện pháp mạnh tạo ra sự gắn kết sâu.", "Mỗi bước làm người kia mất thêm sự kiểm soát."],
+      qs: ["Vì sao cảm xúc cực đoan lại tạo ra gắn kết mạnh?"]
+    },
+    {
+      id: "c16", group: "gd-3", kind: "step", step: 16, title: "16. Tự chứng tỏ mình", match: "16. TỰ CHỨNG TỎ",
+      sum: "Đến một lúc, người kia sẽ nghi ngờ: bạn có thật lòng không? Lúc đó lời nói không đủ, cần hành động. Một hành động hào hiệp, một sự hy sinh, một nỗ lực vượt mức bình thường sẽ xóa tan nghi ngờ. Câu chuyện Marion de l'Orme, Ngài Lancelot và những ví dụ khác cho thấy hành động đúng lúc có sức nặng hơn ngàn lời thề.",
+      keys: ["Hành động chứng minh điều lời nói không thể.", "Hy sinh có tính biểu tượng có sức mạnh lớn.", "Chọn đúng thời điểm khi người kia đang nghi ngờ.", "Đừng chứng tỏ quá dễ dàng; sự khó khăn tạo giá trị."],
+      qs: ["Hành động nào từng thuyết phục bạn rằng ai đó thật lòng?", "Sự hy sinh 'có tính toán' có giá trị không?", "Trong công việc, khi nào bạn cần chứng minh bằng hành động thay vì lời hứa?"],
+      lens: "Hành động nhất quán theo thời gian mới là bằng chứng thật. Một cử chỉ hào hiệp đơn lẻ có thể chỉ là màn trình diễn."
+    },
+    {
+      id: "c17", group: "gd-3", kind: "step", step: 17, title: "17. Tạo hiệu ứng hồi tưởng", match: "17. TẠO HIỆU ỨNG",
+      sum: "Người lớn mang theo những dấu ấn và khao khát từ thời thơ ấu. Khi bạn đánh thức những ký ức ấy, đóng vai người cha, người mẹ, người anh, hoặc trả lại cho họ sự vô tư của trẻ con, người kia sẽ trở về trạng thái dễ tổn thương và gắn bó sâu sắc. Ví dụ: Victor Hugo và người tình gợi nhớ mẹ, Chateaubriand và hình bóng tưởng tượng thời niên thiếu.",
+      keys: ["Bốn dạng: hồi tưởng về tình mẫu tử, tình yêu thời thơ ấu, hình ảnh người cha/mẹ lý tưởng, và tự do vui chơi.", "Lắng nghe người kia kể chuyện tuổi thơ để hiểu họ.", "Trạng thái trẻ thơ làm người lớn buông bỏ phòng thủ."],
+      qs: ["Tuổi thơ ảnh hưởng thế nào đến kiểu người mà bạn bị thu hút?", "Freud có lý không khi cho rằng chúng ta tìm lại cha mẹ trong người yêu?", "Bạn có kỷ niệm thơ ấu nào mà một người có thể 'chạm' vào để làm bạn xúc động?"],
+      lens: "Tâm lý học gắn bó (attachment theory) có nhiều điểm gần với chương này. Hiểu kiểu gắn bó của mình là cách tốt để chọn mối quan hệ lành mạnh hơn."
+    },
+    {
+      id: "c18", group: "gd-3", kind: "step", step: 18, title: "18. Khơi dậy mong muốn vượt rào và cấm kỵ", match: "18. KHƠI DẬY",
+      sum: "Xã hội đặt ra giới hạn, và con người luôn tò mò về những gì bên kia giới hạn. Hãy cho người kia cảm giác được vượt rào: một mối quan hệ bị cấm đoán, một trải nghiệm táo bạo, một phần đen tối trong họ được giải phóng. Rào cản càng lớn, khao khát càng mạnh.",
+      keys: ["Điều bị cấm luôn hấp dẫn hơn.", "Rào cản xã hội làm mối quan hệ kịch tính hơn.", "Giúp người kia khám phá phần bị kìm nén của họ.", "Cẩn trọng: đi quá xa có thể gây sợ hãi."],
+      qs: ["Vì sao 'Romeo và Juliet' lại là câu chuyện tình bất hủ?", "Hiệu ứng 'trái cấm' xuất hiện ở đâu trong cuộc sống của bạn?", "Có khi nào sự cấm đoán của gia đình làm bạn muốn điều đó hơn?"],
+      lens: "Hiệu ứng phản kháng tâm lý (reactance) là có thật: cấm đoán làm tăng ham muốn. Nhận ra điều này giúp bạn tự hỏi mình muốn điều gì đó thật, hay chỉ muốn vì nó bị cấm."
+    },
+    {
+      id: "c19", group: "gd-3", kind: "step", step: 19, title: "19. Sử dụng những con mồi tinh thần", match: "19. SỬ DỤNG NHỮNG",
+      sum: "Người ta có thể ngần ngại trước ham muốn thể xác, nhưng dễ dàng mở lòng khi được dẫn vào một trải nghiệm tinh thần: nghệ thuật, tôn giáo, triết học, vũ trụ. Hãy gắn cuộc quyến rũ với điều gì đó cao cả, thiêng liêng; người kia sẽ thấy mình đang trải qua điều sâu sắc chứ không phải sự cám dỗ tầm thường. Khi tâm hồn bay bổng, phòng vệ thể xác cũng tan đi.",
+      keys: ["Che phủ ham muốn bằng sự thăng hoa tinh thần.", "Nghệ thuật, thi ca, triết học, định mệnh là những 'mồi' hiệu quả.", "Cảm giác 'định mệnh' khiến người kia bỏ qua lý trí."],
+      qs: ["Âm nhạc, nghệ thuật có vai trò gì trong những lần bạn rung động?", "Vì sao những kẻ lừa đảo hay dùng ngôn ngữ tâm linh?", "Ý niệm 'định mệnh' trong tình yêu giúp hay hại chúng ta?"],
+      lens: "Chia sẻ đời sống tinh thần là một trong những kết nối đẹp nhất giữa hai người. Hãy cảnh giác khi sự thiêng liêng được dùng để biện minh cho sự phục tùng."
+    },
+    {
+      id: "c20", group: "gd-3", kind: "step", step: 20, title: "20. Sự kết hợp giữa thỏa mãn và sự đau đớn", match: "20. SỰ KẾT HỢP",
+      sum: "Sự dễ chịu kéo dài sẽ thành nhàm chán. Để đẩy cảm xúc lên cao, hãy xen lẫn đau đớn và khoái cảm: gây ra xung đột, ghen tuông, khoảng cách, rồi hòa giải nồng nhiệt. Sự tương phản làm khoái cảm mãnh liệt hơn. Người kia bị cuốn vào vòng xoáy cảm xúc và ngày càng phụ thuộc.",
+      keys: ["Tương phản làm cảm xúc mạnh hơn.", "Hòa giải sau xung đột tạo gắn kết sâu.", "Cảm giác tội lỗi và tha thứ là công cụ.", "Vòng xoáy cảm xúc tạo sự phụ thuộc."],
+      qs: ["Vì sao những mối tình 'sóng gió' thường được nhớ lâu?", "Đây có phải mô tả của 'liên kết sang chấn' (trauma bonding) không?", "Mối quan hệ lành mạnh có cần xung đột để giữ lửa không?"],
+      lens: "Chu kỳ đau đớn – hòa giải chính là cơ chế của trauma bonding trong các mối quan hệ bạo hành. Đây là chương nên được đọc như một lời cảnh báo.",
+      quiz: { q: "Chu kỳ 'đau đớn – hòa giải' trong đời thực thường được gọi là gì?", opts: ["Tình yêu lý tưởng", "Liên kết sang chấn (trauma bonding)", "Hội chứng tuổi thơ", "Sự kết tinh"], a: 1, why: "Sự luân phiên tổn thương và hòa giải tạo ra gắn kết khó dứt, thường gặp trong quan hệ độc hại." }
+    },
+    {
+      id: "gd-4", group: "gd-4", kind: "phase", title: "Giai đoạn 4: Nghệ thuật chinh phục và duy trì tình cảm", match: "GIAI ĐOẠN 4",
+      sum: "Bước cuối: để người kia tự ngã vào vòng tay bạn, dùng sức hút thể xác, hành động táo bạo đúng lúc, và cẩn trọng với những gì đến sau (bước 21 đến 24).",
+      keys: ["Để người kia cảm thấy chính họ là người theo đuổi.", "Hành động dứt khoát ở cao trào.", "Quyến rũ không kết thúc ở chinh phục."],
+      qs: ["Theo bạn, giai đoạn nào khó nhất trong cả quá trình?"]
+    },
+    {
+      id: "c21", group: "gd-4", kind: "step", step: 21, title: "21. Cho họ cơ hội thua – kẻ theo đuổi sẽ bị theo đuổi", match: "21. CHO HỌ CƠ HỘI",
+      sum: "Nếu người kia cảm thấy bị ép buộc, họ sẽ hối hận. Vì thế, đến lúc này hãy rút lui: lạnh nhạt hơn một chút, tạo khoảng cách, để họ sợ mất bạn. Khi đó, chính họ sẽ chủ động tiến tới. Cảm giác 'mình đã lựa chọn' khiến họ gắn bó hơn và không oán trách bạn sau này.",
+      keys: ["Rút lui đúng lúc khiến người kia chủ động tiến tới.", "Nỗi sợ mất mát là động lực mạnh.", "Người kia cần cảm thấy mình tự nguyện.", "Đảo vai: kẻ săn trở thành con mồi."],
+      qs: ["Vì sao khi ai đó rút lui, chúng ta lại muốn họ hơn?", "Chiến thuật này có phải là 'chơi trò khó với tới' không?", "Cảm giác tự nguyện quan trọng thế nào trong mọi quyết định của bạn?"],
+      lens: "Sự đồng thuận và tự nguyện là điều thiết yếu. Chiến thuật rút lui có thể giúp người kia tự quyết, nhưng nếu dùng để gây lo âu kéo dài thì đó là thao túng."
+    },
+    {
+      id: "c22", group: "gd-4", kind: "step", step: 22, title: "22. Cám dỗ thể xác", match: "22. CÁM DỖ THỂ XÁC",
+      sum: "Những người có đầu óc hoạt động liên tục rất khó buông thả. Hãy làm dịu tâm trí họ: tạo không khí thư giãn, kích thích giác quan, để cơ thể dẫn dắt. Ánh mắt, sự chạm nhẹ, nhịp điệu, sự gần gũi tạo ra một trạng thái say sưa mà ở đó lý trí tạm lui.",
+      keys: ["Làm dịu tâm trí để cơ thể lên tiếng.", "Bầu không khí và giác quan là công cụ.", "Sự tự nhiên và tự tin quan trọng hơn kỹ thuật.", "Tốc độ chậm và nhịp nhàng."],
+      qs: ["Vì sao những người hay suy nghĩ khó thư giãn trong tình cảm?", "Môi trường và không khí ảnh hưởng đến cảm xúc của bạn ra sao?", "Ở đây sự đồng thuận rõ ràng có vai trò gì?"],
+      lens: "Mọi sự gần gũi thể xác cần có sự đồng thuận rõ ràng và tỉnh táo. Ý tưởng 'làm người kia mất lý trí' là vùng cần đặc biệt cẩn trọng về đạo đức và pháp lý."
+    },
+    {
+      id: "c23", group: "gd-4", kind: "step", step: 23, title: "23. Làm chủ nghệ thuật tấn công táo bạo", match: "23. LÀM CHỦ NGHỆ THUẬT",
+      sum: "Khi thời điểm chín muồi, sự do dự sẽ phá hỏng mọi thứ. Một hành động táo bạo, dứt khoát, tự tin cho thấy bạn bị cuốn đi bởi cảm xúc và giải thoát người kia khỏi trách nhiệm lựa chọn. Người quyến rũ phải đọc được tín hiệu và chọn đúng khoảnh khắc.",
+      keys: ["Do dự giết chết khoảnh khắc.", "Táo bạo cho thấy đam mê thật.", "Đọc tín hiệu để chọn đúng thời điểm.", "Tự tin là điều hấp dẫn nhất."],
+      qs: ["Có khi nào bạn bỏ lỡ một cơ hội chỉ vì do dự?", "Táo bạo khác liều lĩnh ở điểm nào?", "Bài học này áp dụng thế nào vào sự nghiệp?"],
+      lens: "Trong công việc và cuộc sống, hành động dứt khoát đúng lúc là kỹ năng quý. Trong tình cảm, sự táo bạo luôn phải đi kèm việc lắng nghe và tôn trọng câu trả lời 'không'."
+    },
+    {
+      id: "c24", group: "gd-4", kind: "step", step: 24, title: "24. Thận trọng với hậu quả", match: "24. THẬN TRỌNG",
+      sum: "Sau khi chinh phục, nguy cơ lớn nhất là sự vỡ mộng: ảo ảnh tan, sự quen thuộc thay cho bí ẩn. Greene nêu các cạm bẫy (mệt mỏi, cạn bí ẩn, quá xem nhẹ người kia...) và hai lối đi: hoặc tiếp tục quyến rũ lại bằng sự mới mẻ, hoặc kết thúc nhanh gọn. Các câu chuyện: Belleroche, vua Charles II, Duke Ellington, Frieda von Richthofen và D.H. Lawrence, Ninon de l'Enclos, Napoleon trở về từ Elba.",
+      keys: ["Vỡ mộng là kẻ thù sau chinh phục.", "Duy trì quyến rũ bằng sự làm mới liên tục.", "Nếu kết thúc, hãy kết thúc gọn gàng.", "Sự quyến rũ thật sự là một vòng lặp, không phải đích đến."],
+      qs: ["Điều gì giữ lửa cho những cặp đôi lâu năm mà bạn biết?", "Chia tay 'nhanh gọn' có phải là cách tử tế nhất?", "Sau khi đọc toàn bộ Phần II, bạn nghĩ gì về quyến rũ: nghệ thuật hay thao túng?"],
+      lens: "Đây là chương mở ra hướng tích cực nhất của Phần II: tình cảm bền vững cần được 'quyến rũ lại' mỗi ngày bằng sự chú tâm, mới mẻ và tôn trọng.",
+      quiz: { q: "Theo chương 24, nguy cơ lớn nhất sau khi chinh phục là gì?", opts: ["Bị người khác ghen ghét", "Sự vỡ mộng khi bí ẩn và ảo ảnh tan đi", "Thiếu tiền", "Bị lộ bí mật"], a: 1, why: "Khi sự quen thuộc thay thế bí ẩn, sức hút phai dần nếu không được làm mới." }
+    },
+    {
+      id: "phu-luc-a", group: "phu-luc", kind: "appendix", title: "Phụ lục A: Môi trường quyến rũ / thời gian quyến rũ", match: "PHỤ LỤC A",
+      sum: "Không gian và thời gian có thể làm thay đổi con người. Những nơi lộng lẫy, mang tính lễ hội, tách biệt khỏi đời thường giúp người kia buông lỏng và trở thành một người khác. Lễ hội, kỳ nghỉ, đêm hội hóa trang là những 'thời gian quyến rũ'. Các ví dụ: những không gian vui chơi, câu lạc bộ, lễ hội hóa trang Venice.",
+      keys: ["Môi trường lễ hội làm tạm ngưng quy tắc thường ngày.", "Thời gian được 'kéo giãn' bằng những khoảnh khắc khó quên.", "Niềm vui có tính lan truyền."],
+      qs: ["Nơi nào khiến bạn cảm thấy mình 'là một người khác'?", "Các trung tâm thương mại, sòng bạc, khu du lịch thiết kế không gian như thế nào để giữ chân bạn?"],
+      lens: "Thiết kế trải nghiệm (từ quán cà phê đến công viên giải trí) dựa nhiều trên ý tưởng này. Biết nó giúp bạn tận hưởng mà vẫn tỉnh táo."
+    },
+    {
+      id: "phu-luc-b", group: "phu-luc", kind: "appendix", title: "Phụ lục B: Cám dỗ nhẹ nhàng – bán bất cứ thứ gì cho công chúng", match: "PHỤ LỤC B",
+      sum: "Bạn càng ít tỏ ra đang bán, càng bán được nhiều. 'Quyến rũ nhẹ nhàng' là tạo ra tin tức, sự kiện, câu chuyện để công chúng tự tìm đến. Các ví dụ: chiến dịch hình ảnh của Andrew Jackson, Edward Bernays dàn dựng 'ngọn đuốc tự do' trong lễ Phục sinh 1929, chiến dịch của Ronald Reagan năm 1984, và những màn quảng bá phim của Harry Reichenbach.",
+      keys: ["Tiếp cận gián tiếp: tin tức và sự kiện thay cho quảng cáo lộ liễu.", "Bán cảm xúc và hình ảnh, không bán lý lẽ.", "Tạo tranh cãi để giữ sự chú ý.", "Pha trộn thực tế và hư cấu."],
+      qs: ["Gần đây bạn có 'bị quyến rũ nhẹ nhàng' bởi một chiến dịch truyền thông nào không?", "Chiến dịch 'Ngọn đuốc tự do' của Bernays dạy gì về sức mạnh của biểu tượng?", "Làm sao để là người tiêu dùng tỉnh táo trong thời đại 'quyến rũ nhẹ nhàng'?"],
+      lens: "Bernays được xem là cha đẻ của ngành quan hệ công chúng, và chiến dịch của ông giúp bán thuốc lá cho phụ nữ, với hậu quả sức khỏe rất lớn. Đây là ví dụ rõ về việc kỹ thuật quyến rũ có thể phục vụ cả mục đích tốt lẫn xấu.",
+      quiz: { q: "Nguyên tắc cốt lõi của 'cám dỗ nhẹ nhàng' là gì?", opts: ["Quảng cáo càng nhiều càng tốt", "Càng ít tỏ ra đang bán thì càng hiệu quả", "Giảm giá liên tục", "Nói thật mọi nhược điểm"], a: 1, why: "Sự gián tiếp tránh được nghi ngờ của công chúng." }
+    }
+  ],
+  // Trắc nghiệm vui: bạn gần với kiểu người quyến rũ nào?
+  typeQuiz: [
+    { q: "Ở một bữa tiệc, bạn thường…", opts: [["Thu hút ánh nhìn ngay khi bước vào", "siren"], ["Hỏi han và lắng nghe người khác kể chuyện", "charmer"], ["Đứng ở góc, bí ẩn và hơi xa cách", "star"], ["Bày trò vui, cư xử hồn nhiên như trẻ con", "natural"]] },
+    { q: "Điều người khác hay khen ở bạn nhất là…", opts: [["Phong cách khác biệt, không giống ai", "dandy"], ["Niềm tin và năng lượng truyền cảm hứng", "charismatic"], ["Hiểu được điều họ mơ ước", "ideal-lover"], ["Sự đam mê, nói lời nào cũng say", "rake"]] },
+    { q: "Khi thích ai đó, bạn có xu hướng…", opts: [["Lúc gần lúc xa, để họ phải đoán", "coquette"], ["Theo đuổi mãnh liệt, không giấu cảm xúc", "rake"], ["Chuẩn bị những chi tiết lãng mạn đúng ý họ", "ideal-lover"], ["Làm họ thấy thoải mái và được tôn trọng", "charmer"]] },
+    { q: "Trong nhóm làm việc, bạn thường là…", opts: [["Người dẫn dắt với tầm nhìn rõ ràng", "charismatic"], ["Gương mặt đại diện, người được chú ý", "star"], ["Người phá cách, ý tưởng lạ", "dandy"], ["Người làm không khí vui vẻ", "natural"]] },
+    { q: "Điều bạn sợ nhất trong một mối quan hệ là…", opts: [["Trở nên nhàm chán, quá quen thuộc", "star"], ["Mất tự do của mình", "coquette"], ["Bị xem chỉ như một vẻ ngoài", "siren"], ["Làm người khác buồn lòng", "charmer"]] },
+    { q: "Một buổi hẹn lý tưởng của bạn là…", opts: [["Một bữa tiệc hóa trang lộng lẫy", "siren"], ["Một chuyến đi bất chợt không lên kế hoạch", "natural"], ["Một đêm nhạc hay triển lãm nghệ thuật độc lạ", "dandy"], ["Một nơi đầy kỷ niệm do bạn sắp đặt từng chi tiết", "ideal-lover"]] }
+  ]
+};
+
+</script>
+<script>
+(() => {
+"use strict";
+const G = window.BOOK_GUIDE;
+const SECS = G.sections;
+const byId = Object.fromEntries(SECS.map((s, i) => [s.id, Object.assign(s, { idx: i })]));
+const groupLabel = Object.fromEntries(G.groups.map(g => [g.id, g.label]));
+const STEPS = SECS.filter(s => s.kind === "step");
+let VIEW = { name: "home" };
+
+/* ---------------- helpers ---------------- */
+const $ = (s, r = document) => r.querySelector(s);
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "html") el.innerHTML = v; // chỉ dùng cho SVG tĩnh do trang tự viết
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) el.append(c.nodeType ? c : String(c));
+  return el;
+}
+const foldCache = new Map();
+function foldChar(c) {
+  let r = foldCache.get(c);
+  if (r === undefined) {
+    r = c.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    if (c === "đ" || c === "Đ") r = "d";
+    if (r.length !== 1) r = c.toLowerCase().length === 1 ? c.toLowerCase() : "?";
+    foldCache.set(c, r);
+  }
+  return r;
+}
+function fold(s) { let o = ""; for (let i = 0; i < s.length; i++) o += foldChar(s[i]); return o; }
+function toast(msg) {
+  const t = h("div", { class: "toast", role: "status" }, msg);
+  document.body.append(t); setTimeout(() => t.remove(), 2200);
+}
+const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+
+/* ---------------- state (per viewer, browser storage) ---------------- */
+const KEY = "nqr-reader-v1";
+const S = Object.assign({ progress: {}, notes: [], answers: {}, quiz: {}, chats: {}, settings: {}, last: null, typeResult: null, lastBlock: {} }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })());
+const save = debounce(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }, 300);
+const prog = id => (S.progress[id] ||= { pct: 0, done: false });
+
+/* ---------------- book storage (IndexedDB) ---------------- */
+let BOOK = null; // { sections: {id: blocks[]}, pages, words: {id:n} }
+function idb() {
+  return new Promise((res, rej) => {
+    try {
+      const r = indexedDB.open("nqr-book", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("b");
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    } catch (e) { rej(e); }
+  });
+}
+async function bookLoad() {
+  try { const db = await idb(); return await new Promise(res => { const q = db.transaction("b").objectStore("b").get("book"); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); } catch { return null; }
+}
+async function bookSave(b) {
+  try { const db = await idb(); await new Promise(res => { const tx = db.transaction("b", "readwrite"); tx.objectStore("b").put(b, "book"); tx.oncomplete = res; tx.onerror = res; }); return true; } catch { return false; }
+}
+async function bookClear() { try { const db = await idb(); db.transaction("b", "readwrite").objectStore("b").delete("book"); } catch {} }
+
+/* ---------------- PDF parsing ---------------- */
+const norm = s => s.normalize("NFC").toUpperCase().replace(/[–—]/g, "-").replace(/\s+/g, " ").trim();
+async function parsePdf(buf, onProg) {
+  if (!window.pdfjsLib) throw new Error("Không tải được thư viện đọc PDF. Kiểm tra kết nối mạng rồi thử lại.");
+  const pdf = await pdfjsLib.getDocument({ data: buf, isEvalSupported: false, disableFontFace: true }).promise;
+  const lines = [];
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const page = await pdf.getPage(p);
+    const W = page.getViewport({ scale: 1 }).width;
+    const tc = await page.getTextContent();
+    let cur = null;
+    for (const it of tc.items) {
+      if (typeof it.str !== "string") continue;
+      const x = it.transform[4], y = it.transform[5];
+      if (!cur || Math.abs(cur.y - y) > 3) { cur = { y, x: null, end: 0, h: 0, t: "", W, p, drop: false }; lines.push(cur); }
+      if (it.str.trim()) {
+        if (cur.x === null) { cur.x = x; if (it.height > 27 && it.str.trim().length <= 2) cur.drop = true; }
+        if (!cur.drop || it.height < 27) cur.h = Math.max(cur.h, it.height);
+        cur.end = Math.max(cur.end, x + it.width);
+      }
+      cur.t += it.str;
+    }
+    page.cleanup();
+    if (p % 4 === 0 || p === pdf.numPages) { onProg(p / pdf.numPages, `Đang đọc trang ${p}/${pdf.numPages}`); await new Promise(r => setTimeout(r, 0)); }
+  }
+  const L = lines.filter(l => l.x !== null).map(l => (l.t = l.t.replace(/\s+/g, " ").trim(), l)).filter(l => l.t);
+  // left margin = most common x
+  const hist = {}; for (const l of L) { const k = Math.round(l.x); hist[k] = (hist[k] || 0) + 1; }
+  const M = +Object.entries(hist).sort((a, b) => b[1] - a[1])[0][0];
+  for (const l of L) {
+    const dx = l.x - M, W = l.W;
+    l.big = l.h >= 19;
+    l.small = l.h > 10 && l.h < 14.5;
+    l.center = Math.abs((l.x + l.end) / 2 - W / 2) < 18 && dx > 40 && l.end < W - 60;
+    l.right = l.end > W - 80 && dx > 45 && !l.center;
+    l.full = l.end > W - 80;
+    l.quote = !l.drop && dx >= 7 && dx < 17.5;
+    l.indent = dx >= 17.5 && dx < 30;
+    l.headish = l.big || l.center || (dx > 40 && !l.right && l.h >= 15);
+    l.caps = /\p{L}/u.test(l.t) && l.t === l.t.toUpperCase();
+  }
+  // locate anchors in order
+  const starts = [];
+  let li = 0;
+  for (const s of SECS) {
+    const want = norm(s.match);
+    const capsOnly = s.kind !== "step";
+    let found = -1;
+    for (let i = li; i < L.length; i++) {
+      const l = L[i];
+      if (!l.headish && s.kind !== "step") continue;
+      if (capsOnly && !l.caps) continue;
+      if (norm(l.t).startsWith(want)) { found = i; break; }
+    }
+    starts.push(found);
+    if (found >= 0) li = found + 1;
+  }
+  const out = {}, words = {}, missing = [];
+  for (let k = 0; k < SECS.length; k++) {
+    const s = SECS[k];
+    let a = starts[k];
+    if (a < 0) { out[s.id] = []; missing.push(s.title); continue; }
+    if (k === 0) a = 0; // giữ lại cả trang bìa
+    let b = L.length;
+    for (let j = k + 1; j < SECS.length; j++) if (starts[j] >= 0) { b = starts[j]; break; }
+    const seg = L.slice(a, b);
+    // drop the heading line(s) of this section
+    let skip = 0;
+    if (k === 0) { while (skip < seg.length && seg[skip].headish && !norm(seg[skip].t).startsWith(norm(s.match))) skip++; const cover = seg.slice(0, skip).map(l => l.t).join("\n"); seg.splice(0, skip); skip = 0; seg.coverText = cover; }
+    skip = 1;
+    while (skip < seg.length && seg[skip].headish && seg[skip].caps && seg[skip].p === seg[0].p) skip++;
+    const blocks = buildBlocks(seg.slice(skip));
+    if (seg.coverText) blocks.unshift(["meta", seg.coverText]);
+    out[s.id] = blocks;
+    words[s.id] = blocks.reduce((n, b) => n + b[1].split(/\s+/).length, 0);
+  }
+  return { sections: out, words, pages: pdf.numPages, missing, v: 1, at: Date.now() };
+}
+function buildBlocks(lines) {
+  const B = []; let prev = null, cur = null;
+  const push = (t, s) => { cur = [t, s]; B.push(cur); };
+  for (const l of lines) {
+    if (l.headish && (l.big || l.center) && l.t.length < 110) {
+      if (cur && cur[0] === "h3" && prev && prev.headish && prev.p === l.p && Math.abs(prev.y - l.y) < 40) cur[1] += " " + l.t;
+      else push("h3", l.t);
+    } else if (l.small && l.t.length < 80) {
+      push("h4", l.t);
+    } else if (l.right) {
+      if (cur && cur[0] === "cite" && prev && prev.right) cur[1] += " " + l.t; else push("cite", l.t);
+    } else if (l.quote) {
+      if (cur && cur[0] === "q" && prev && prev.quote && prev.full) cur[1] += " " + l.t; else push("q", l.t);
+    } else {
+      const cont = cur && cur[0] === "p" && prev && !prev.headish && !prev.right && !prev.quote && !prev.small && prev.full && !l.drop && !l.indent;
+      if (cont) cur[1] += " " + l.t; else { push("p", l.t); if (l.drop) cur.push(1); }
+    }
+    prev = l;
+  }
+  // gộp những dòng thơ ngắn liên tiếp thành một khối thơ
+  const R = [];
+  for (const b of B) {
+    const short = (b[0] === "p" || b[0] === "q") && b[1].length < 64 && !b[2];
+    const last = R[R.length - 1];
+    if (short && last && (last[0] === "v" || (last.short && last[0] === b[0]))) {
+      if (last[0] !== "v") { last[0] = "v"; }
+      last[1] += "\n" + b[1];
+    } else { const c = b.slice(); if (short) c.short = true; R.push(c); }
+  }
+  return R.map(b => b.slice(0, 3));
+}
+
+/* ---------------- Claude (sample capability) ---------------- */
+let sample = null;
+(async () => { try { sample = window.claude?.use ? await window.claude.use("sample") : null; } catch { sample = null; } if (VIEW.name === "sec") refreshChatAvail(); })();
+let downloads = null;
+(async () => { try { downloads = window.claude?.use ? await window.claude.use("downloads") : null; } catch { downloads = null; } })();
+
+/* ---------------- TOC ---------------- */
+const tocEl = $("#toc");
+function renderToc() {
+  tocEl.replaceChildren();
+  const done = SECS.filter(s => prog(s.id).done).length;
+  tocEl.append(h("div", { class: "toc-head" }, h("b", null, "Mục lục"), h("small", null, `${done}/${SECS.length} phần đã đọc`)));
+  const filter = h("input", { class: "toc-filter", id: "tocFilter", placeholder: "Lọc mục lục (vd: co lap, 15)", "aria-label": "Lọc mục lục" });
+  tocEl.append(filter);
+  const closed = S.settings.closedGroups || {};
+  for (const g of G.groups) {
+    const items = SECS.filter(s => s.group === g.id);
+    const nd = items.filter(s => prog(s.id).done).length;
+    const wrap = h("div", { class: "grp" + (closed[g.id] ? " closed" : "") });
+    wrap.append(h("button", { "aria-expanded": closed[g.id] ? "false" : "true", onclick: () => { closed[g.id] = !closed[g.id]; S.settings.closedGroups = closed; save(); wrap.classList.toggle("closed"); } }, g.label, h("span", { class: "cnt" }, `${nd}/${items.length}`)));
+    const ul = h("ul");
+    for (const s of items) {
+      const p = prog(s.id);
+      const mark = s.kind === "step" ? String(s.step) : s.kind === "type" ? "◆" : s.kind === "phase" ? "§" : "·";
+      ul.append(h("li", { "data-f": fold(s.title) },
+        h("a", { href: "#" + s.id, "aria-current": VIEW.id === s.id ? "page" : null, onclick: () => document.body.classList.remove("toc-open") },
+          h("span", { class: "dot" + (p.done ? " done" : "") + (s.kind === "phase" || s.kind === "intro" ? " part" : "") }, p.done ? "✓" : mark),
+          h("span", null, s.kind === "step" ? s.title.replace(/^\d+\.\s*/, "") : s.title),
+          h("span", { class: "pct" }, p.done ? "" : p.pct > 2 ? Math.round(p.pct) + "%" : ""))));
+    }
+    wrap.append(ul); tocEl.append(wrap);
+  }
+  filter.addEventListener("input", () => {
+    const q = fold(filter.value.trim());
+    tocEl.querySelectorAll(".grp").forEach(g => {
+      let any = false;
+      g.querySelectorAll("li").forEach(li => { const ok = !q || li.dataset.f.includes(q); li.hidden = !ok; any ||= ok; });
+      g.hidden = !any; if (q) g.classList.remove("closed");
+    });
+  });
+}
+
+/* ---------------- Views ---------------- */
+const view = $("#view");
+function route() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  closeSel();
+  if (byId[id]) showSection(id);
+  else if (id === "notes") showNotes();
+  else showHome();
+  renderToc();
+}
+window.addEventListener("hashchange", route);
+
+function ringSvg(pct) {
+  const r = 40, c = 2 * Math.PI * r;
+  return h("span", { html: `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--line)" stroke-width="8"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(c * pct).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 50 50)"/></svg>` });
+}
+
+function loaderEl() {
+  const box = h("section", { class: "loader", id: "loader" });
+  const status = h("div", { class: "bar-prog", hidden: true }, h("i"));
+  const msg = h("p", null, "Chọn file PDF “Nghệ thuật quyến rũ” trên máy bạn. Trang web đọc và tách chương ngay trong trình duyệt; file không được tải lên đâu cả, và chỉ cần mở một lần.");
+  box.append(h("div", null, h("h2", null, "Mở cuốn sách của bạn"), msg, status),
+    h("div", { class: "row" }, h("button", { class: "btn primary", onclick: () => $("#fileIn").click() }, "Chọn file PDF")));
+  box.addEventListener("dragover", e => { e.preventDefault(); box.classList.add("drag"); });
+  box.addEventListener("dragleave", () => box.classList.remove("drag"));
+  box.addEventListener("drop", e => { e.preventDefault(); box.classList.remove("drag"); const f = e.dataTransfer.files[0]; if (f) openFile(f); });
+  box._status = status; box._msg = msg;
+  return box;
+}
+$("#fileIn").addEventListener("change", e => { const f = e.target.files[0]; if (f) openFile(f); e.target.value = ""; });
+let parsing = false;
+async function openFile(f) {
+  if (parsing) return;
+  const box = $("#loader");
+  if (!/pdf$/i.test(f.name) && f.type !== "application/pdf") { if (box) box._msg.textContent = "File này không phải PDF. Hãy chọn file .pdf của cuốn sách."; return; }
+  parsing = true;
+  const setP = (v, m) => { if (!box) return; box._status.hidden = false; box._status.firstChild.style.width = (v * 100).toFixed(1) + "%"; box._msg.textContent = m; };
+  try {
+    setP(0.01, "Đang mở file…");
+    const buf = await f.arrayBuffer();
+    const book = await parsePdf(buf, setP);
+    const found = SECS.length - book.missing.length;
+    if (found < SECS.length / 2) throw new Error("Không nhận ra cấu trúc chương của file này. Đây có đúng là bản PDF “Nghệ thuật quyến rũ” (bản dịch Nguyễn Thị Kim Anh) không?");
+    BOOK = book; buildSearch();
+    const ok = await bookSave(book);
+    toast(ok ? `Đã mở sách: ${found}/${SECS.length} phần, ${book.pages} trang` : "Đã mở sách (trình duyệt không cho lưu, lần sau cần chọn lại file)");
+    parsing = false;
+    route();
+  } catch (e) {
+    parsing = false;
+    if (box) { box._status.hidden = true; box._msg.textContent = (e && e.message) || "Không đọc được file này."; }
+  }
+}
+
+function readMinutes(id) { const w = BOOK?.words?.[id]; return w ? Math.max(1, Math.round(w / 230)) : null; }
+
+function showHome() {
+  VIEW = { name: "home" };
+  document.title = "Nghệ thuật quyến rũ · Phòng đọc";
+  setProgLine(0);
+  const total = SECS.length, done = SECS.filter(s => prog(s.id).done).length;
+  const last = S.last && byId[S.last] ? byId[S.last] : null;
+  const nextUp = last || SECS.find(s => !prog(s.id).done) || SECS[0];
+  view.replaceChildren(
+    h("section", { class: "hero" },
+      h("div", null,
+        h("div", { class: "eyebrow" }, "Phòng đọc riêng · " + G.author),
+        h("h1", null, "Nghệ thuật quyến rũ"),
+        h("p", null, "Đọc trọn văn bản gốc, nhảy đến bất kỳ chương nào trong một cú gõ, đánh dấu đoạn hay, và sau mỗi chương ngồi lại đàm đạo: tóm tắt, câu hỏi suy ngẫm, góc nhìn phản biện, câu đố nhanh và trò chuyện với Claude."),
+        h("div", { class: "meta" }, `Bản dịch: ${G.translator} · 9 kiểu người quyến rũ · 18 loại nạn nhân · 24 bước`)),
+      h("div", { class: "ring" }, ringSvg(done / total),
+        h("div", null, h("div", { class: "big" }, `${done}/${total}`), h("div", { style: "color:var(--muted);font-size:13px" }, "phần đã đọc xong"),
+          h("div", { class: "row", style: "margin-top:10px" }, h("a", { class: "btn primary", href: "#" + nextUp.id }, last ? "Đọc tiếp" : "Bắt đầu đọc"), h("small", { style: "color:var(--muted)" }, nextUp.title))))),
+    BOOK ? h("div", { class: "loaded-note" }, `Sách đã sẵn sàng (${BOOK.pages} trang, lưu trong trình duyệt này).`, BOOK.missing?.length ? h("span", null, `Chưa nhận ra: ${BOOK.missing.join(", ")}.`) : null, h("button", { class: "btn ghost", onclick: async () => { await bookClear(); BOOK = null; SEARCH = null; route(); } }, "Gỡ sách khỏi trình duyệt")) : loaderEl(),
+    h("h2", { class: "sec-title" }, "Phần I · Chín chiếc bóng"),
+    h("p", { class: "sec-sub" }, "Chín kiểu người quyến rũ, kiểu phản diện, và cầu nối mười tám loại nạn nhân. Làm trắc nghiệm bên dưới để biết bạn gần với chiếc bóng nào."),
+    h("div", { class: "types" }, SECS.filter(s => s.group === "phan-1").map((s, i) => h("a", { class: "type" + (prog(s.id).done ? " done" : "") + (S.typeResult === s.id ? " match" : ""), href: "#" + s.id, style: "text-decoration:none;color:inherit" },
+      h("span", { class: "n" }, s.kind === "intro" ? "Dẫn nhập" : s.kind === "bridge" ? "Cầu nối" : s.id === "anti-seducer" ? "Phản diện" : "Kiểu " + (i)), h("b", null, s.title), h("small", null, (s.keys && s.keys[0]) || "")))),
+    h("h2", { class: "sec-title" }, "Phần II · Hai mươi bốn bước"),
+    h("p", { class: "sec-sub" }, "Quá trình quyến rũ chia thành bốn giai đoạn. Chạm vào một bước để đọc ngay."),
+    h("div", { class: "path" }, ["gd-1", "gd-2", "gd-3", "gd-4"].map(gid => {
+      const ph = byId[gid];
+      return h("div", { class: "phase" }, h("h3", null, h("a", { href: "#" + gid, style: "color:inherit;text-decoration:none" }, groupLabel[gid])), h("p", null, ph.sum),
+        h("div", { class: "steps" }, STEPS.filter(s => s.group === gid).map(s => h("a", { class: "step" + (prog(s.id).done ? " done" : ""), href: "#" + s.id, style: "text-decoration:none;color:inherit" }, h("i", null, s.step), h("span", null, s.title.replace(/^\d+\.\s*/, ""))))));
+    })),
+    h("h2", { class: "sec-title" }, "Góc chơi & thống kê"),
+    h("div", { class: "cards2" }, typeQuizCard(), statsCard()),
+    h("p", { class: "sec-sub", style: "margin-top:28px;font-size:13px" }, "Phím tắt: Ctrl/⌘ K hoặc / để tìm · ← → chuyển chương · N mở sổ tay · Esc đóng. Tiến độ, ghi chú và câu trả lời được lưu trong trình duyệt của bạn.")
+  );
+  scrollTo(0, 0);
+}
+
+function statsCard() {
+  const ans = Object.values(S.answers).reduce((n, o) => n + Object.values(o).filter(v => v && v.trim()).length, 0);
+  const qz = Object.entries(S.quiz); const right = qz.filter(([id, v]) => byId[id]?.quiz && v === byId[id].quiz.a).length;
+  const chats = Object.values(S.chats).reduce((n, c) => n + c.filter(m => m.role === "user").length, 0);
+  return h("div", { class: "card" }, h("h3", null, "Dấu chân đọc"),
+    h("div", { class: "stat" }, "Đoạn đã đánh dấu", h("b", null, S.notes.length)),
+    h("div", { class: "stat" }, "Câu hỏi đã suy ngẫm", h("b", null, ans)),
+    h("div", { class: "stat" }, "Câu đố trả lời đúng", h("b", null, `${right}/${SECS.filter(s => s.quiz).length}`)),
+    h("div", { class: "stat" }, "Lượt đàm đạo với Claude", h("b", null, chats)),
+    h("div", { class: "row", style: "margin-top:10px" }, h("a", { class: "btn", href: "#notes" }, "Mở sổ tay")));
+}
+
+function typeQuizCard() {
+  const card = h("div", { class: "card" });
+  let i = 0; const score = {};
+  const draw = () => {
+    card.replaceChildren(h("h3", null, "Bạn là chiếc bóng nào?"));
+    if (i < G.typeQuiz.length) {
+      const item = G.typeQuiz[i];
+      card.append(h("p", { style: "margin:0 0 10px;color:var(--muted);font-size:13px" }, `Câu ${i + 1}/${G.typeQuiz.length}`), h("p", { style: "margin:0 0 10px;font-weight:500" }, item.q),
+        h("div", { class: "quiz" }, item.opts.map(([t, k]) => h("button", { class: "opt", onclick: () => { score[k] = (score[k] || 0) + 1; i++; draw(); } }, t))));
+    } else {
+      const best = Object.entries(score).sort((a, b) => b[1] - a[1]);
+      const top = best[0][0]; S.typeResult = top; save();
+      const s = byId[top];
+      card.append(h("p", { style: "margin:0 0 6px" }, "Bạn gần nhất với:"), h("p", { style: "font-family:var(--f-display);font-size:30px;font-weight:600;margin:0;color:var(--accent)" }, s.title),
+        h("p", { style: "color:var(--muted);font-size:14px" }, s.sum.split(". ").slice(0, 2).join(". ") + "."),
+        best[1] ? h("p", { style: "font-size:13px;color:var(--muted)" }, "Nét phụ: " + byId[best[1][0]].title) : null,
+        h("div", { class: "row" }, h("a", { class: "btn primary", href: "#" + top }, "Đọc chương này"), h("button", { class: "btn", onclick: () => { i = 0; for (const k in score) delete score[k]; draw(); } }, "Làm lại")));
+    }
+  };
+  if (S.typeResult && byId[S.typeResult]) {
+    card.append(h("h3", null, "Bạn là chiếc bóng nào?"), h("p", { style: "margin:0 0 6px" }, "Lần trước bạn gần nhất với"), h("p", { style: "font-family:var(--f-display);font-size:28px;font-weight:600;margin:0 0 12px;color:var(--accent)" }, byId[S.typeResult].title),
+      h("div", { class: "row" }, h("a", { class: "btn", href: "#" + S.typeResult }, "Đọc lại"), h("button", { class: "btn", onclick: () => { S.typeResult = null; draw(); } }, "Làm trắc nghiệm")));
+  } else draw();
+  return card;
+}
+
+/* ---------------- Section reader ---------------- */
+let scrollHandler = null;
+function blockEl(b, i, sid) {
+  const [t, s, drop] = b;
+  const marks = S.notes.filter(n => n.sec === sid && n.b === i);
+  const content = withMarks(s, marks);
+  if (t === "h3") return h("h3", { "data-b": i }, content);
+  if (t === "h4") return h("h4", { "data-b": i }, content);
+  if (t === "cite") return h("div", { class: "cite", "data-b": i }, "— ", content);
+  if (t === "q") return h("blockquote", { "data-b": i }, content);
+  if (t === "v") return h("div", { class: "verse", "data-b": i }, content);
+  if (t === "meta") return h("div", { class: "meta", "data-b": i }, content);
+  return h("p", { "data-b": i, class: drop ? "first" : null }, content);
+}
+function withMarks(text, marks, extra) {
+  const ranges = marks.map(m => ({ s: m.s, e: m.e, id: m.id, note: !!m.note })).concat(extra || []).filter(r => r.e > r.s).sort((a, b) => a.s - b.s);
+  if (!ranges.length) return [text];
+  const out = []; let pos = 0;
+  for (const r of ranges) {
+    if (r.s < pos) continue;
+    if (r.s > pos) out.push(text.slice(pos, r.s));
+    const m = h("mark", { class: r.q ? "hlq" : r.note ? "note" : null, "data-n": r.id || null, title: r.note ? "Có ghi chú — bấm để xem" : null }, text.slice(r.s, r.e));
+    out.push(m); pos = r.e;
+  }
+  if (pos < text.length) out.push(text.slice(pos));
+  return out;
+}
+
+function showSection(id, opts = {}) {
+  const s = byId[id];
+  VIEW = { name: "sec", id };
+  S.last = id; save();
+  document.title = s.title + " · Nghệ thuật quyến rũ";
+  const blocks = BOOK?.sections?.[id];
+  const prev = SECS[s.idx - 1], next = SECS[s.idx + 1];
+  const mins = readMinutes(id);
+  const head = h("header", { class: "chap-head" },
+    h("div", { class: "crumbs" }, h("span", { class: "tag" }, groupLabel[s.group]), s.kind === "step" ? h("span", null, `Bước ${s.step} / 24`) : null),
+    h("h1", null, s.kind === "step" ? s.title.replace(/^\d+\.\s*/, "") : s.title),
+    h("div", { class: "chap-meta" }, mins ? h("span", null, `≈ ${mins} phút đọc`) : null, s.sum ? h("a", { href: "#", onclick: e => { e.preventDefault(); $("#salon")?.scrollIntoView({ behavior: "smooth" }); } }, "Đến phần đàm đạo ↓") : null,
+      prog(id).done ? h("span", { style: "color:var(--accent)" }, "✓ Đã đọc") : null),
+    s.kind === "step" ? h("div", { class: "strip", "aria-label": "24 bước" }, STEPS.map(x => h("a", { href: "#" + x.id, title: x.title, class: (x.id === id ? "cur " : "") + (prog(x.id).done ? "done" : "") }))) : null);
+  const kids = [head];
+  if (s.keys && s.keys.length && blocks && blocks.length) kids.push(h("details", { class: "preview" }, h("summary", null, "Đọc lướt trước: ý chính của phần này"), h("ul", null, s.keys.map(k => h("li", null, k)))));
+  const page = h("article", { class: "page", id: "page" });
+  if (!BOOK) {
+    page.append(h("div", { class: "empty" }, h("p", { style: "margin:0 0 10px" }, "Văn bản gốc của chương này sẽ hiện ở đây sau khi bạn mở file PDF của sách (chỉ cần một lần). Trong lúc đó bạn vẫn xem được tóm tắt và phần đàm đạo bên dưới."), loaderEl()));
+  } else if (!blocks || !blocks.length) {
+    page.append(h("div", { class: "empty" }, "Không tách được văn bản cho phần này từ file PDF. Hãy dùng tìm kiếm (Ctrl K) để tìm đoạn bạn cần."));
+  } else {
+    blocks.forEach((b, i) => page.append(blockEl(b, i, id)));
+  }
+  kids.push(page);
+  if (s.sum) kids.push(salonEl(s));
+  kids.push(h("nav", { class: "chap-nav" },
+    prev ? h("a", { href: "#" + prev.id }, h("small", null, "← Phần trước"), h("span", null, prev.title)) : null,
+    next ? h("a", { class: "next", href: "#" + next.id }, h("small", null, "Phần sau →"), h("span", null, next.title)) : null));
+  view.replaceChildren(...kids);
+
+  // restore position
+  const target = opts.block != null ? opts.block : (S.lastBlock[id] || 0);
+  requestAnimationFrame(() => {
+    if (opts.block != null) {
+      const el = page.querySelector(`[data-b="${opts.block}"]`);
+      if (el) { el.scrollIntoView({ block: "center" }); if (opts.term) flashTerm(el, opts.term); else { el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1600); } }
+    } else if (target > 0) {
+      const el = page.querySelector(`[data-b="${target}"]`); if (el) { el.scrollIntoView({ block: "start" }); if (opts.salon) $("#salon")?.scrollIntoView(); }
+    } else scrollTo(0, 0);
+    if (opts.salon) $("#salon")?.scrollIntoView();
+  });
+
+  if (scrollHandler) removeEventListener("scroll", scrollHandler);
+  const p = prog(id);
+  scrollHandler = debounce(() => {
+    if (VIEW.id !== id) return;
+    const r = page.getBoundingClientRect();
+    const total = r.height - innerHeight * 0.6;
+    const pct = total > 0 ? Math.min(100, Math.max(0, (-r.top + innerHeight * 0.4) / total * 100)) : 100;
+    setProgLine(pct);
+    if (pct > p.pct) p.pct = pct;
+    const salon = $("#salon");
+    if (!p.done && BOOK && (pct >= 97 || (p.pct >= 85 && salon && salon.getBoundingClientRect().top < innerHeight * 0.6))) { p.done = true; renderToc(); toast("Đã đánh dấu “" + s.title + "” là đã đọc"); }
+    // first visible block
+    const els = page.querySelectorAll("[data-b]");
+    let lo = 0, hi = els.length - 1, ans = 0;
+    while (lo <= hi) { const mid = (lo + hi) >> 1; if (els[mid].getBoundingClientRect().bottom < 80) { lo = mid + 1; } else { ans = mid; hi = mid - 1; } }
+    S.lastBlock[id] = els[ans] ? +els[ans].dataset.b : 0;
+    save();
+    updateTocPct(id);
+  }, 120);
+  addEventListener("scroll", scrollHandler, { passive: true });
+  setProgLine(0);
+}
+function updateTocPct(id) {
+  const a = tocEl.querySelector(`a[href="#${id}"] .pct`); const p = prog(id);
+  if (a) a.textContent = p.done ? "" : p.pct > 2 ? Math.round(p.pct) + "%" : "";
+}
+function setProgLine(p) { $("#progLine").style.width = p + "%"; }
+function flashTerm(el, term) {
+  const b = +el.dataset.b; const sid = VIEW.id; const text = BOOK.sections[sid][b][1];
+  const f = fold(text), i = f.indexOf(fold(term));
+  if (i < 0) return;
+  const marks = S.notes.filter(n => n.sec === sid && n.b === b);
+  el.replaceChildren(...(el.tagName === "DIV" && el.classList.contains("cite") ? ["— "] : []), ...withMarks(text, marks, [{ s: i, e: i + term.length, q: true }]));
+  setTimeout(() => { const fresh = blockEl(BOOK.sections[sid][b], b, sid); el.replaceWith(fresh); }, 4000);
+}
+
+/* ---------------- Discussion salon ---------------- */
+function salonEl(s) {
+  const id = s.id;
+  const tabs = [["sum", "Tóm tắt"], ["qs", "Đàm đạo"], ["lens", "Phản biện"]];
+  if (s.quiz) tabs.push(["quiz", "Câu đố"]);
+  tabs.push(["chat", "Trò chuyện với Claude"]);
+  const wrap = h("section", { class: "salon", id: "salon", "aria-label": "Đàm đạo sau chương" });
+  wrap.append(h("header", null, h("div", { class: "eyebrow" }, "Sau trang sách"), h("h2", null, "Đàm đạo"), h("p", null, "Dừng lại một chút. Tóm lại điều vừa đọc, tự hỏi mình, rồi bàn tiếp với Claude.")));
+  const tabBar = h("div", { class: "tabs", role: "tablist" });
+  const body = h("div");
+  const current = (S.settings.salonTab && tabs.some(t => t[0] === S.settings.salonTab)) ? S.settings.salonTab : "sum";
+  const select = key => {
+    tabBar.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", b.dataset.k === key ? "true" : "false"));
+    body.replaceChildren(panel(key));
+    if (key !== "chat") { S.settings.salonTab = key; save(); }
+  };
+  for (const [k, label] of tabs) tabBar.append(h("button", { role: "tab", "data-k": k, id: "tab-" + k, onclick: () => select(k) }, label));
+  const panel = key => {
+    if (key === "sum") return h("div", { class: "panel" }, h("p", { class: "lead" }, s.sum), s.keys?.length ? h("ol", { class: "keys" }, s.keys.map(k => h("li", null, h("span", null, k)))) : null,
+      h("div", { class: "row" }, h("button", { class: "btn", onclick: () => select("qs") }, "Sang câu hỏi suy ngẫm →")));
+    if (key === "lens") return h("div", { class: "panel" }, s.lens ? h("div", { class: "lens" }, h("b", null, "Góc nhìn phản biện"), s.lens) : h("p", null, "Phần này không có ghi chú phản biện riêng."),
+      h("div", { class: "row" }, h("button", { class: "btn", onclick: () => { select("chat"); askClaude("Hãy phản biện chương này: lập luận nào thuyết phục, lập luận nào yếu hoặc có vấn đề đạo đức? Sau đó hỏi tôi nghĩ gì."); } }, "Cùng Claude phản biện")));
+    if (key === "quiz") {
+      const q = s.quiz; const box = h("div", { class: "panel quiz" }, h("p", { style: "margin:0;font-weight:500" }, q.q));
+      const why = h("p", { class: "why", hidden: S.quiz[id] == null }, q.why);
+      const opts = q.opts.map((o, i) => h("button", { class: "opt", onclick: () => { S.quiz[id] = i; save(); paint(); } }, o));
+      const paint = () => { const c = S.quiz[id]; opts.forEach((b, i) => { b.classList.toggle("right", c != null && i === q.a); b.classList.toggle("wrong", c === i && i !== q.a); }); why.hidden = c == null; if (c != null) why.textContent = (c === q.a ? "Chính xác. " : "Chưa đúng. ") + q.why; };
+      box.append(...opts, why); paint(); return box;
+    }
+    if (key === "qs") {
+      const ans = (S.answers[id] ||= {});
+      return h("div", { class: "panel" }, (s.qs || []).map((qq, i) => {
+        const st = h("span", { class: "saved" }, ans[i] ? "Đã lưu" : "");
+        const ta = h("textarea", { id: `ans-${id}-${i}`, placeholder: "Viết suy nghĩ của bạn…", "aria-label": qq });
+        ta.value = ans[i] || "";
+        ta.addEventListener("input", debounce(() => { ans[i] = ta.value; save(); st.textContent = "Đã lưu"; }, 400));
+        return h("div", { class: "q" }, h("p", null, qq), ta, h("div", { class: "row" }, st,
+          h("button", { class: "btn ghost", onclick: () => { select("chat"); askClaude(`Câu hỏi suy ngẫm: “${qq}”\n\n${ta.value.trim() ? "Suy nghĩ của tôi: " + ta.value.trim() + "\n\nHãy phản hồi suy nghĩ này, đối chiếu với nội dung chương, và gợi mở thêm một hướng tôi chưa nghĩ tới." : "Tôi chưa có câu trả lời. Hãy gợi ý vài hướng suy nghĩ dựa trên chương này, rồi hỏi lại tôi."}`); } }, "Bàn câu này với Claude →")));
+      }), (s.qs || []).length ? null : h("p", null, "Phần này không có câu hỏi suy ngẫm."));
+    }
+    if (key === "chat") return chatEl(s);
+  };
+  wrap.append(tabBar, body);
+  select(current);
+  wrap._select = select;
+  return wrap;
+}
+
+let chatCtl = null, chatPassage = null;
+function chatEl(s) {
+  const id = s.id;
+  const log = h("div", { class: "chat-log", id: "chatLog", "aria-live": "polite" });
+  const msgs = (S.chats[id] ||= []);
+  const paint = () => {
+    log.replaceChildren();
+    if (!msgs.length) log.append(h("div", { class: "chat-empty" }, "Hỏi bất cứ điều gì về phần này: xin tóm tắt, tranh luận, liên hệ đời sống, hay nhờ giải thích một đoạn khó. Claude đọc cùng văn bản chương với bạn."));
+    for (const m of msgs) log.append(h("div", { class: "msg " + (m.role === "user" ? "user" : "ai") }, m.content));
+    log.scrollTop = log.scrollHeight;
+  };
+  paint();
+  const ta = h("textarea", { id: "chatIn", placeholder: "Nhắn cho Claude… (Enter để gửi, Shift+Enter xuống dòng)", "aria-label": "Tin nhắn" });
+  const send = h("button", { class: "btn primary", id: "chatSend", onclick: () => { const v = ta.value.trim(); if (v) { ta.value = ""; askClaude(v); } } }, "Gửi");
+  ta.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send.click(); } });
+  const chips = h("div", { class: "chips" }, [
+    ["Tóm tắt 5 ý", "Tóm tắt phần này thành 5 ý ngắn gọn, mỗi ý kèm một ví dụ trong sách."],
+    ["Liên hệ đời sống", "Liên hệ những ý chính của phần này với đời sống hiện đại ở Việt Nam: công việc, mạng xã hội, các mối quan hệ."],
+    ["Kiểm tra tôi", "Đặt cho tôi 3 câu hỏi kiểm tra mức hiểu phần này, từng câu một. Chờ tôi trả lời rồi mới chấm."],
+    ["Nhận diện & tự vệ", "Nếu ai đó dùng chiến thuật trong phần này với tôi, dấu hiệu nhận biết là gì và tôi nên phản ứng thế nào?"],
+    ["Câu chuyện chính", "Kể lại ngắn gọn câu chuyện lịch sử chính trong phần này và bài học Greene rút ra từ nó."]
+  ].map(([l, p]) => h("button", { class: "chip", onclick: () => askClaude(p) }, l)));
+  const ctx = h("div", { class: "ctx", id: "chatCtx", hidden: !chatPassage || chatPassage.sec !== id });
+  const paintCtx = () => { ctx.replaceChildren(); if (chatPassage && chatPassage.sec === id) { ctx.hidden = false; ctx.append("Đoạn đang bàn: ", h("q", null, chatPassage.text.slice(0, 120) + (chatPassage.text.length > 120 ? "…" : "")), h("button", { class: "btn ghost", onclick: () => { chatPassage = null; paintCtx(); } }, "Bỏ")); } else ctx.hidden = true; };
+  paintCtx();
+  const unavailable = h("div", { class: "chat-empty", id: "chatNA", hidden: true }, "Trò chuyện với Claude chỉ hoạt động khi trang này được mở trong Claude (claude.ai hoặc ứng dụng Claude). Bạn vẫn có thể ghi suy nghĩ ở thẻ “Đàm đạo”.");
+  const tools = h("div", { class: "row", style: "justify-content:flex-end;padding:0 14px 10px" },
+    h("button", { class: "btn ghost", id: "chatStop", hidden: true, onclick: () => chatCtl?.abort() }, "Dừng"),
+    h("button", { class: "btn ghost", onclick: () => { msgs.length = 0; save(); paint(); } }, "Xóa cuộc trò chuyện"));
+  const box = h("div", { class: "chat", id: "chatBox" }, log, ctx, chips, tools, h("div", { class: "chat-in" }, ta, send), unavailable);
+  box._paint = paint; box._paintCtx = paintCtx;
+  queueMicrotask(refreshChatAvail);
+  return box;
+}
+function refreshChatAvail() {
+  const na = $("#chatNA"); if (!na) return;
+  const off = sample === null && claudeChecked;
+  na.hidden = !off;
+  for (const sel of [".chat-in", ".chips"]) { const el = $("#chatBox " + sel); if (el) el.hidden = off; }
+}
+let claudeChecked = false;
+setTimeout(() => { claudeChecked = true; refreshChatAvail(); }, window.claude?.use ? 11000 : 0);
+
+function chapterText(id, limit) {
+  const bl = BOOK?.sections?.[id]; if (!bl) return "";
+  let t = ""; for (const b of bl) { if (t.length > limit) { t += "\n[…phần sau của chương được lược bớt…]"; break; } t += (b[0] === "h3" || b[0] === "h4" ? "\n## " : "") + b[1] + "\n"; }
+  return t;
+}
+async function askClaude(text) {
+  const s = byId[VIEW.id]; if (!s) return;
+  const salon = $("#salon"); if (salon && !$("#chatBox")) salon._select("chat");
+  const msgs = (S.chats[s.id] ||= []);
+  const log = $("#chatLog"), box = $("#chatBox");
+  salon?.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (!sample) {
+    if (!claudeChecked && window.claude?.use) { try { sample = await window.claude.use("sample"); } catch { sample = null; } }
+    if (!sample) { claudeChecked = true; refreshChatAvail(); toast("Cần mở trang trong Claude để trò chuyện"); return; }
+  }
+  msgs.push({ role: "user", content: text }); save(); box._paint();
+  const bubble = h("div", { class: "msg ai think" }, "Claude đang đọc và suy nghĩ…");
+  log.append(bubble); log.scrollTop = log.scrollHeight;
+  const notes = S.notes.filter(n => n.sec === s.id).map(n => `- “${n.text}”${n.note ? " — ghi chú: " + n.note : ""}`).join("\n");
+  const answers = Object.entries(S.answers[s.id] || {}).filter(([, v]) => v && v.trim()).map(([i, v]) => `- Hỏi: ${s.qs[i]}\n  Đáp: ${v}`).join("\n");
+  const rules = [
+    "Bạn là một người bạn đọc sách uyên bác, trò chuyện bằng tiếng Việt với người đang đọc cuốn “Nghệ thuật quyến rũ” (The Art of Seduction) của Robert Greene, bản dịch tiếng Việt.",
+    "Phong cách: ấm áp, sắc sảo, như hai người bạn đàm đạo bên tách trà. Trả lời gọn (thường dưới 250 chữ) trừ khi được yêu cầu dài hơn. Dùng văn xuôi tự nhiên, gạch đầu dòng khi thật cần. Không dùng định dạng Markdown nặng (không tiêu đề #, không bảng).",
+    "Bám sát văn bản chương được cung cấp bên dưới. Khi trích dẫn, chỉ trích những câu có thật trong văn bản đó. Nếu điều được hỏi không có trong đoạn được cung cấp, hãy nói rõ.",
+    "Giữ tinh thần phản biện: giúp người đọc hiểu cơ chế tâm lý Greene mô tả, nhưng cũng chỉ ra khi nào nó trở thành thao túng, và gợi ý cách dùng lành mạnh hoặc cách tự vệ. Không hướng dẫn cách thao túng hay gây hại cho một người cụ thể ngoài đời.",
+    "Kết thúc phần lớn câu trả lời bằng một câu hỏi mở ngắn để cuộc đàm đạo tiếp tục.",
+    "",
+    `PHẦN ĐANG ĐỌC: ${s.title} (${groupLabel[s.group]})`,
+    `TÓM TẮT THAM KHẢO: ${s.sum}`,
+    notes ? `CÁC ĐOẠN NGƯỜI ĐỌC ĐÃ ĐÁNH DẤU:\n${notes}` : "",
+    answers ? `SUY NGẪM CỦA NGƯỜI ĐỌC:\n${answers}` : "",
+    chatPassage && chatPassage.sec === s.id ? `ĐOẠN NGƯỜI ĐỌC ĐANG MUỐN BÀN:\n“${chatPassage.text}”` : "",
+    BOOK ? `VĂN BẢN CHƯƠNG (từ bản PDF của người đọc):\n<<<\n${chapterText(s.id, 60000)}\n>>>` : "(Người đọc chưa mở file PDF nên chỉ có tóm tắt ở trên; hãy nói rõ điều này nếu cần trích dẫn.)"
+  ].filter(Boolean).join("\n");
+  const history = msgs.slice(-12);
+  const input = [{ role: "user", content: rules + "\n\n---\nTin nhắn đầu tiên của người đọc:\n" + history[0].content }];
+  for (let i = 1; i < history.length; i++) input.push({ role: history[i].role, content: history[i].content });
+  if (input.length % 2 === 0) input.splice(1, 1); // luôn bắt đầu và kết thúc bằng lượt của người dùng
+  chatCtl = new AbortController();
+  const stop = $("#chatStop"), sendBtn = $("#chatSend"); if (stop) stop.hidden = false; if (sendBtn) sendBtn.disabled = true;
+  try {
+    const { text: out } = await sample(input, { cache: false, signal: chatCtl.signal, onText: ({ text }) => { bubble.classList.remove("think"); bubble.textContent = text; log.scrollTop = log.scrollHeight; } });
+    bubble.classList.remove("think"); bubble.textContent = out;
+    msgs.push({ role: "assistant", content: out }); save();
+  } catch (e) {
+    const keep = e && e.text;
+    if (keep) { bubble.classList.remove("think"); bubble.textContent = keep; msgs.push({ role: "assistant", content: keep }); save(); }
+    else bubble.remove();
+    const code = e && e.code;
+    const copy = code === "cancelled" ? null : code === "not_granted" ? "Bạn chưa cho phép trang này dùng Claude. Có thể bật lại trong mục Quyền của trang." : code === "rate_limited" ? "Claude đang bận vì quá nhiều yêu cầu. Đợi một lát rồi gửi lại." : "Không nhận được câu trả lời từ Claude. Hãy thử gửi lại.";
+    if (copy) log.append(h("div", { class: "msg err" }, copy));
+    if (code === "not_granted") { sample = null; }
+  } finally {
+    if (stop) stop.hidden = true; if (sendBtn) sendBtn.disabled = false;
+    log.scrollTop = log.scrollHeight;
+  }
+}
+
+/* ---------------- Selection: highlight / note / ask ---------------- */
+let selUI = null;
+function closeSel() { if (selUI) { selUI.remove(); selUI = null; } }
+function selInfo() {
+  const sel = getSelection(); if (!sel || sel.isCollapsed || !sel.rangeCount) return null;
+  const r = sel.getRangeAt(0);
+  const el = (n => (n.nodeType === 1 ? n : n.parentElement)?.closest("[data-b]"))(r.startContainer);
+  const el2 = (n => (n.nodeType === 1 ? n : n.parentElement)?.closest("[data-b]"))(r.endContainer);
+  if (!el || el !== el2 || !el.closest("#page")) return null;
+  const pre = document.createRange(); pre.selectNodeContents(el); pre.setEnd(r.startContainer, r.startOffset);
+  let s = pre.toString().length; let len = r.toString().length;
+  const offset = el.classList.contains("cite") ? 2 : 0; s -= offset;
+  const b = +el.dataset.b; const text = BOOK.sections[VIEW.id][b][1];
+  s = Math.max(0, s); const e = Math.min(text.length, s + len);
+  if (e - s < 2) return null;
+  return { el, b, s, e, text: text.slice(s, e), rect: r.getBoundingClientRect() };
+}
+document.addEventListener("mouseup", e => { if (e.target.closest(".selbar,.notebox")) return; setTimeout(showSelBar, 10); });
+document.addEventListener("touchend", e => { if (e.target.closest(".selbar,.notebox")) return; setTimeout(showSelBar, 350); });
+function place(el, rect, below) {
+  document.body.append(el);
+  const w = el.offsetWidth; let left = rect.left + rect.width / 2 - w / 2 + scrollX;
+  left = Math.max(scrollX + 12, Math.min(left, scrollX + innerWidth - w - 12));
+  let top = below ? rect.bottom + scrollY + 10 : rect.top + scrollY - el.offsetHeight - 10;
+  if (!below && top < scrollY + 70) top = rect.bottom + scrollY + 10;
+  el.style.left = left + "px"; el.style.top = top + "px";
+}
+function showSelBar() {
+  const info = selInfo();
+  if (!info) { if (selUI && !selUI.classList.contains("notebox")) closeSel(); return; }
+  closeSel();
+  const add = note => { const n = { id: "n" + Date.now().toString(36), sec: VIEW.id, b: info.b, s: info.s, e: info.e, text: info.text, note: note || "", at: Date.now() }; S.notes.push(n); save(); repaintBlock(info.b); getSelection().removeAllRanges(); closeSel(); return n; };
+  selUI = h("div", { class: "selbar", role: "toolbar", "aria-label": "Thao tác với đoạn đã chọn" },
+    h("button", { onclick: () => { add(); toast("Đã đánh dấu"); } }, "Đánh dấu"),
+    h("button", { onclick: () => { const rect = info.rect; closeSel(); openNoteBox({ rect, quote: info.text, onSave: v => { add(v); toast("Đã lưu ghi chú"); } }); } }, "Ghi chú"),
+    h("button", { onclick: () => { chatPassage = { sec: VIEW.id, text: info.text }; getSelection().removeAllRanges(); closeSel(); askClaude(`Hãy giải thích và bàn về đoạn này: “${info.text}”`); } }, "Hỏi Claude"),
+    h("button", { onclick: () => { navigator.clipboard?.writeText(info.text).then(() => toast("Đã sao chép"), () => toast("Không sao chép được, hãy dùng Ctrl+C")); closeSel(); } }, "Sao chép"));
+  place(selUI, info.rect, false);
+}
+function openNoteBox({ rect, quote, value, onSave, onDelete }) {
+  closeSel();
+  const ta = h("textarea", { id: "noteIn", placeholder: "Ghi chú của bạn…" }); ta.value = value || "";
+  selUI = h("div", { class: "notebox notebox" }, h("q", null, quote), ta,
+    h("div", { class: "row", style: "justify-content:space-between" },
+      onDelete ? h("button", { class: "btn ghost", style: "color:var(--bad)", onclick: () => { onDelete(); closeSel(); } }, "Xóa đánh dấu") : h("span"),
+      h("div", { class: "row" }, h("button", { class: "btn", onclick: closeSel }, "Hủy"), h("button", { class: "btn primary", onclick: () => { onSave(ta.value.trim()); closeSel(); } }, "Lưu"))));
+  place(selUI, rect, true); ta.focus();
+}
+function repaintBlock(b) { const el = $(`#page [data-b="${b}"]`); if (el) el.replaceWith(blockEl(BOOK.sections[VIEW.id][b], b, VIEW.id)); }
+document.addEventListener("click", e => {
+  const m = e.target.closest("mark[data-n]");
+  if (m && !getSelection().toString()) {
+    const n = S.notes.find(x => x.id === m.dataset.n); if (!n) return;
+    openNoteBox({ rect: m.getBoundingClientRect(), quote: n.text, value: n.note, onSave: v => { n.note = v; save(); repaintBlock(n.b); }, onDelete: () => { S.notes = S.notes.filter(x => x !== n); save(); repaintBlock(n.b); toast("Đã xóa đánh dấu"); } });
+    return;
+  }
+  if (selUI && !e.target.closest(".selbar,.notebox")) { if (!getSelection().toString()) closeSel(); }
+});
+
+/* ---------------- Notebook ---------------- */
+function notesMarkdown() {
+  let md = `# Sổ tay đọc: Nghệ thuật quyến rũ\n\n`;
+  for (const s of SECS) {
+    const ns = S.notes.filter(n => n.sec === s.id).sort((a, b) => a.b - b.b || a.s - b.s);
+    const an = Object.entries(S.answers[s.id] || {}).filter(([, v]) => v && v.trim());
+    if (!ns.length && !an.length) continue;
+    md += `## ${s.title}\n\n`;
+    for (const n of ns) md += `> ${n.text}\n${n.note ? "\n" + n.note + "\n" : ""}\n`;
+    for (const [i, v] of an) md += `**${s.qs[i]}**\n\n${v}\n\n`;
+  }
+  return md;
+}
+function showNotes() {
+  VIEW = { name: "notes" }; document.title = "Sổ tay · Nghệ thuật quyến rũ"; setProgLine(0);
+  const kids = [h("header", { class: "chap-head", style: "max-width:46rem" }, h("div", { class: "crumbs" }, h("span", { class: "tag" }, "Sổ tay")), h("h1", null, "Những điều tôi giữ lại"),
+    h("p", { style: "color:var(--muted);margin:0" }, "Mọi đoạn đánh dấu, ghi chú và suy ngẫm của bạn, xếp theo thứ tự chương. Bấm vào một đoạn để quay lại đúng chỗ trong sách."),
+    h("div", { class: "row", style: "margin-top:14px" },
+      h("button", { class: "btn", onclick: () => { const md = notesMarkdown(); navigator.clipboard?.writeText(md).then(() => toast("Đã sao chép sổ tay (Markdown)"), () => toast("Trình duyệt không cho sao chép")); } }, "Sao chép dạng Markdown"),
+      h("button", { class: "btn", id: "dlNotes", onclick: async () => { if (!downloads) { toast("Tải file chỉ có khi mở trong Claude; hãy dùng Sao chép"); return; } try { await downloads.save({ filename: "so-tay-nghe-thuat-quyen-ru.md", data: notesMarkdown() }); } catch (e) { if (e?.code !== "cancelled" && e?.code !== "declined") toast("Không tải được file"); } } }, "Tải về (.md)")))];
+  const box = h("div", { style: "max-width:46rem;margin:0 auto" });
+  let any = false;
+  for (const s of SECS) {
+    const ns = S.notes.filter(n => n.sec === s.id).sort((a, b) => a.b - b.b || a.s - b.s);
+    const an = Object.entries(S.answers[s.id] || {}).filter(([, v]) => v && v.trim());
+    if (!ns.length && !an.length) continue;
+    any = true;
+    const sec = h("section", { class: "nb-sec" }, h("h3", null, h("a", { href: "#" + s.id, style: "color:inherit;text-decoration:none" }, s.title)));
+    for (const n of ns) sec.append(h("div", { class: "nb-item" },
+      h("blockquote", { style: "cursor:pointer", onclick: () => { location.hash = n.sec; setTimeout(() => showSection(n.sec, { block: n.b }), 0); } }, n.text),
+      n.note ? h("div", { class: "note" }, n.note) : null,
+      h("div", { class: "row" }, h("span", null, new Date(n.at).toLocaleDateString("vi-VN")), h("button", { class: "btn ghost", style: "color:var(--bad)", onclick: () => { S.notes = S.notes.filter(x => x !== n); save(); showNotes(); } }, "Xóa"))));
+    for (const [i, v] of an) sec.append(h("div", { class: "nb-item" }, h("b", null, s.qs[i]), h("div", { class: "note", style: "white-space:pre-wrap" }, v)));
+    box.append(sec);
+  }
+  if (!any) box.append(h("div", { class: "card", style: "margin-top:20px" }, h("h3", null, "Sổ tay còn trống"), h("p", { style: "margin:0;color:var(--muted)" }, "Khi đọc, bôi đen một đoạn rồi chọn “Đánh dấu” hoặc “Ghi chú”. Câu trả lời ở thẻ Đàm đạo cuối mỗi chương cũng sẽ hiện ở đây.")));
+  view.replaceChildren(...kids, box); scrollTo(0, 0);
+}
+
+/* ---------------- Search palette ---------------- */
+let SEARCH = null;
+function buildSearch() {
+  if (!BOOK) return;
+  SEARCH = [];
+  for (const s of SECS) (BOOK.sections[s.id] || []).forEach((b, i) => SEARCH.push({ sec: s.id, b: i, t: b[1], f: fold(b[1]) }));
+}
+function openPalette(initial = "") {
+  closeSel();
+  const input = h("input", { id: "palIn", placeholder: "Gõ tên chương, số bước, hoặc một cụm từ trong sách…", "aria-label": "Tìm kiếm", autocomplete: "off" });
+  const res = h("div", { class: "res", role: "listbox" });
+  const scrim = h("div", { class: "scrim", onclick: e => { if (e.target === scrim) close(); } },
+    h("div", { class: "palette", role: "dialog", "aria-label": "Tìm kiếm" }, input, res,
+      h("div", { class: "foot" }, h("span", null, "↑↓ chọn · Enter mở · Esc đóng"), h("span", null, "Gõ không dấu cũng được: “co lap”, “mỹ nhân”"))));
+  let items = [], sel = 0;
+  const close = () => { scrim.remove(); document.removeEventListener("keydown", key, true); };
+  const go = it => { close(); it.go(); };
+  const draw = () => {
+    const q = input.value.trim(); const fq = fold(q);
+    res.replaceChildren(); items = [];
+    const add = (group, title, sub, goFn, subNodes) => items.push({ group, title, sub, go: goFn, subNodes });
+    if (!q) {
+      if (S.last && byId[S.last]) add("Lối tắt", "Đọc tiếp: " + byId[S.last].title, "Quay lại đúng chỗ bạn dừng", () => { location.hash = S.last; });
+      const nx = SECS.find(s => !prog(s.id).done); if (nx) add("Lối tắt", "Phần chưa đọc kế tiếp: " + nx.title, groupLabel[nx.group], () => { location.hash = nx.id; });
+      add("Lối tắt", "Sổ tay", "Đánh dấu, ghi chú và suy ngẫm", () => { location.hash = "notes"; });
+      add("Lối tắt", "Trang chính", "Bản đồ hành trình đọc", () => { location.hash = ""; showHome(); renderToc(); });
+      if (VIEW.name === "sec" && byId[VIEW.id].sum) add("Lối tắt", "Đàm đạo về phần này", byId[VIEW.id].title, () => $("#salon")?.scrollIntoView({ behavior: "smooth" }));
+    }
+    if (q) {
+      const num = q.match(/^(?:b(?:uoc)?\s*|c(?:huong)?\s*)?(\d{1,2})$/i);
+      const scored = [];
+      for (const s of SECS) {
+        const ft = fold(s.title + " " + groupLabel[s.group] + " " + (s.keys || []).join(" "));
+        let sc = 0;
+        if (num && s.step === +num[1]) sc = 100;
+        else if (fold(s.title).startsWith(fq)) sc = 80;
+        else if (fold(s.title).includes(fq)) sc = 60;
+        else if (fq.split(" ").every(w => ft.includes(w))) sc = 30;
+        if (sc) scored.push([sc, s]);
+      }
+      scored.sort((a, b) => b[0] - a[0]).slice(0, 8).forEach(([, s]) => add("Chương & phần", s.title, groupLabel[s.group] + (s.keys?.[0] ? " · " + s.keys[0] : ""), () => { location.hash = s.id; }));
+      if (fq.length >= 3) {
+        if (!SEARCH) add("Trong sách", "Mở file PDF để tìm trong toàn văn", "Tìm kiếm toàn văn cần văn bản sách", () => { location.hash = ""; showHome(); });
+        else {
+          let n = 0, total = 0;
+          for (const r of SEARCH) {
+            const i = r.f.indexOf(fq); if (i < 0) continue; total++;
+            if (n >= 40) continue; n++;
+            const a = Math.max(0, i - 50), z = Math.min(r.t.length, i + fq.length + 70);
+            const nodes = [a > 0 ? "…" : "", r.t.slice(a, i), h("em", null, r.t.slice(i, i + fq.length)), r.t.slice(i + fq.length, z), z < r.t.length ? "…" : ""];
+            const target = r;
+            add("Trong sách", byId[r.sec].title, null, () => { const same = VIEW.id === target.sec; if (!same) { history.replaceState(null, "", "#" + target.sec); } showSection(target.sec, { block: target.b, term: q }); renderToc(); }, nodes);
+          }
+          if (total > 40) items.push({ group: "Trong sách", info: `Còn ${total - 40} kết quả nữa, hãy gõ cụ thể hơn` });
+          if (!total) items.push({ group: "Trong sách", info: "Không thấy cụm từ này trong sách" });
+        }
+      }
+    }
+    let g = null;
+    items.forEach((it, k) => {
+      if (it.group !== g) { g = it.group; res.append(h("div", { class: "gh" }, g)); }
+      if (it.info) { res.append(h("div", { class: "it", style: "color:var(--muted);font-size:13px" }, it.info)); return; }
+      res.append(h("button", { class: "it", role: "option", "aria-selected": k === sel ? "true" : "false", "data-k": k, onclick: () => go(it), onmousemove: () => { if (sel !== k) { sel = k; mark(); } } }, h("b", null, it.title), it.subNodes ? h("small", null, it.subNodes) : it.sub ? h("small", null, it.sub) : null));
+    });
+  };
+  const mark = () => res.querySelectorAll(".it[data-k]").forEach(b => { const on = +b.dataset.k === sel; b.setAttribute("aria-selected", on ? "true" : "false"); if (on) b.scrollIntoView({ block: "nearest" }); });
+  const key = e => {
+    if (e.key === "Escape") { e.preventDefault(); close(); }
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); const n = items.length; let k = sel; do { k = (k + (e.key === "ArrowDown" ? 1 : -1) + n) % n; } while (items[k]?.info && k !== sel); sel = k; mark(); }
+    else if (e.key === "Enter") { e.preventDefault(); const it = items[sel]; if (it && !it.info) go(it); }
+  };
+  document.addEventListener("keydown", key, true);
+  input.addEventListener("input", debounce(() => { sel = 0; draw(); }, 90));
+  document.body.append(scrim); input.value = initial; draw(); input.focus();
+}
+
+/* ---------------- Settings ---------------- */
+function applySettings() {
+  const st = S.settings; const r = document.documentElement.style;
+  if (st.size) r.setProperty("--read-size", st.size + "px");
+  if (st.lh) r.setProperty("--read-lh", st.lh);
+  if (st.w) r.setProperty("--read-w", st.w + "rem");
+  document.body.classList.toggle("sans", st.font === "sans");
+  document.body.classList.toggle("focus", !!st.focus);
+}
+function openSettings() {
+  if ($(".pop")) { $(".pop").remove(); return; }
+  const st = S.settings;
+  const rng = (label, key, min, max, step, val, fmt) => { const out = h("b", null, fmt(val)); const i = h("input", { type: "range", id: "set-" + key, min, max, step, value: val }); i.addEventListener("input", () => { st[key] = +i.value; out.textContent = fmt(+i.value); applySettings(); save(); }); return h("label", null, h("span", { class: "row", style: "justify-content:space-between" }, label, out), i); };
+  const seg = (key, opts) => { const wrap = h("div", { class: "seg" }); const paint = () => wrap.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String((st[key] || opts[0][0]) === b.dataset.v))); opts.forEach(([v, l]) => wrap.append(h("button", { "data-v": v, onclick: () => { st[key] = v; applySettings(); save(); paint(); } }, l))); paint(); return wrap; };
+  const pop = h("div", { class: "pop", role: "dialog", "aria-label": "Cài đặt hiển thị" },
+    rng("Cỡ chữ", "size", 15, 26, 1, st.size || parseInt(getComputedStyle(document.documentElement).getPropertyValue("--read-size")) || 19, v => v + "px"),
+    rng("Giãn dòng", "lh", 1.4, 2.1, 0.05, st.lh || 1.7, v => (+v).toFixed(2)),
+    rng("Độ rộng cột chữ", "w", 30, 52, 1, st.w || 40, v => v + " rem"),
+    h("label", null, "Kiểu chữ", seg("font", [["serif", "Có chân (Literata)"], ["sans", "Không chân"]])),
+    h("label", null, "Chế độ tập trung", seg("focusMode", [["off", "Hiện mục lục"], ["on", "Ẩn mục lục"]])));
+  pop.querySelectorAll('[data-v="on"],[data-v="off"]').forEach(b => b.addEventListener("click", () => { st.focus = b.dataset.v === "on"; applySettings(); save(); }));
+  const r = $("#setBtn").getBoundingClientRect();
+  pop.style.top = (r.bottom + 8) + "px"; pop.style.right = Math.max(16, innerWidth - r.right) + "px";
+  document.body.append(pop);
+  setTimeout(() => document.addEventListener("click", function off(e) { if (!pop.contains(e.target) && e.target.closest("#setBtn") == null) { pop.remove(); document.removeEventListener("click", off); } }), 0);
+}
+
+/* ---------------- Global wiring ---------------- */
+$("#searchBtn").onclick = () => openPalette();
+$("#notesBtn").onclick = () => { location.hash = "notes"; };
+$("#homeBtn").onclick = () => { history.pushState(null, "", location.pathname + location.search); showHome(); renderToc(); };
+$("#setBtn").onclick = openSettings;
+$("#menuBtn").onclick = () => document.body.classList.toggle("toc-open");
+document.addEventListener("keydown", e => {
+  const typing = e.target.closest?.("input,textarea,[contenteditable]");
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); if (!$(".scrim")) openPalette(); return; }
+  if (typing || $(".scrim")) return;
+  if (e.key === "/") { e.preventDefault(); openPalette(); }
+  else if (e.key === "Escape") { closeSel(); $(".pop")?.remove(); document.body.classList.remove("toc-open"); }
+  else if (VIEW.name === "sec" && (e.key === "ArrowRight" || e.key === "ArrowLeft") && !e.altKey && !e.ctrlKey && !e.metaKey) {
+    const s = byId[VIEW.id]; const t = SECS[s.idx + (e.key === "ArrowRight" ? 1 : -1)]; if (t) location.hash = t.id;
+  } else if (e.key.toLowerCase() === "n" && !e.ctrlKey && !e.metaKey) location.hash = "notes";
+});
+
+applySettings();
+renderToc();
+route();
+bookLoad().then(b => { if (b && b.v === 1 && b.sections) { BOOK = b; buildSearch(); route(); } });
+})();
+</script>
